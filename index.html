@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Studio Notebook</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236366f1'/%3E%3Ctext x='50' y='68' font-size='48' text-anchor='middle' fill='white' font-family='system-ui' font-weight='700'%3EAI%3C/text%3E%3C/svg%3E">
-<script src="https://js.puter.com/v2/"></script>
 <style>
   :root {
     --bg:#0a0b0d; --bg-elev:#131418; --bg-elev2:#1a1c21; --bg-elev3:#22252c;
@@ -40,12 +39,18 @@
   .logo-mark { width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,var(--accent) 0%,#8b5cf6 100%); display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:800; letter-spacing:-.5px; }
   .logo-text { font-size:13px; font-weight:600; letter-spacing:-.2px; }
   .logo-sub { font-size:10px; color:var(--muted); font-weight:500; }
-  .badge-mode { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:6px; background:var(--accent-soft); color:var(--accent); font-size:10.5px; font-weight:600; margin-bottom:10px; }
-  .badge-mode::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--success); box-shadow:0 0 0 2px rgba(16,185,129,.25); }
+  .badge-mode { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:6px; background:var(--accent-soft); color:var(--accent); font-size:10.5px; font-weight:600; margin-bottom:10px; margin-right:4px; }
+  .badge-cloud { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:6px; font-size:10.5px; font-weight:600; margin-bottom:10px; cursor:default; }
+  .badge-cloud.cloud-ok { background:rgba(16,185,129,.12); color:var(--success); }
+  .badge-cloud.cloud-wait { background:rgba(245,158,11,.15); color:var(--warning); }
+  .badge-cloud.cloud-err { background:rgba(239,68,68,.12); color:var(--danger); }
+  .badge-cloud.cloud-off { background:var(--bg-elev2); color:var(--muted); }
+  .badge-filter { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:6px; background:rgba(239,68,68,.12); color:var(--danger); font-size:10.5px; font-weight:600; margin-bottom:10px; margin-left:4px; }
 
   .auth-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--bg-elev2); border-radius:var(--radius-sm); margin-bottom:10px; font-size:11.5px; }
   .auth-user { display:flex; align-items:center; gap:7px; min-width:0; flex:1; }
-  .auth-avatar { width:22px; height:22px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; color:#fff; font-size:10px; font-weight:700; flex-shrink:0; }
+  .auth-avatar { width:22px; height:22px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; color:#fff; font-size:10px; font-weight:700; flex-shrink:0; overflow:hidden; }
+  .auth-avatar img { width:100%; height:100%; object-fit:cover; }
   .auth-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-dim); }
 
   .search-box { position:relative; margin-bottom:8px; }
@@ -68,7 +73,13 @@
   .btn-icon svg { width:16px; height:16px; }
   .btn-focus-active { background:rgba(245,158,11,.15) !important; color:var(--warning) !important; border-color:rgba(245,158,11,.35) !important; }
 
+  .google-btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; max-width:280px; padding:11px 16px; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-elev); color:var(--text); font-size:14px; font-weight:600; transition:all .15s; }
+  .google-btn:hover { background:var(--bg-elev2); border-color:var(--muted); }
+  .google-btn:disabled { opacity:.6; cursor:wait; }
+  .google-btn svg { width:18px; height:18px; }
+
   .focus-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; background:rgba(245,158,11,.15); color:var(--warning); border-radius:6px; font-size:11px; font-weight:700; letter-spacing:.3px; flex-shrink:0; }
+  .filter-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; background:rgba(239,68,68,.15); color:var(--danger); border-radius:6px; font-size:11px; font-weight:700; letter-spacing:.3px; flex-shrink:0; }
 
   .notebooks-list { flex:1; overflow-y:auto; padding:8px; }
   .notebook-item { padding:9px 11px; border-radius:var(--radius-sm); cursor:pointer; margin-bottom:2px; border:1px solid transparent; transition:all .12s; }
@@ -85,6 +96,7 @@
   .notebook-title input { background:transparent; border:1px solid transparent; color:var(--text); font-size:15px; font-weight:600; width:100%; outline:none; padding:5px 8px; border-radius:6px; transition:all .15s; }
   .notebook-title input:hover { border-color:var(--border); }
   .notebook-title input:focus { background:var(--bg-elev2); border-color:var(--accent); }
+  .notebook-title input.blocked { border-color:var(--danger) !important; background:rgba(239,68,68,.08) !important; }
   .menu-toggle { display:none; }
 
   .tabs { display:flex; gap:2px; padding:0 14px; border-bottom:1px solid var(--border); background:var(--bg-elev); flex-shrink:0; overflow-x:auto; }
@@ -139,7 +151,7 @@
   .model-select:focus { border-color:var(--accent); }
   .model-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:4px; font-size:9.5px; font-weight:800; letter-spacing:.3px; text-transform:uppercase; }
   .model-badge.free { background:rgba(16,185,129,.15); color:var(--success); }
-  .model-badge.login { background:rgba(245,158,11,.15); color:var(--warning); }
+  .model-badge.filter { background:rgba(239,68,68,.15); color:var(--danger); }
 
   .tools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px; }
   .tool-card { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius); padding:13px; cursor:pointer; transition:all .12s; display:flex; flex-direction:column; }
@@ -174,6 +186,8 @@
   .modal-footer { padding:12px 20px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap; }
   .modal textarea { width:100%; min-height:300px; background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); padding:12px; font-size:12.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; line-height:1.6; resize:vertical; outline:none; }
   .modal textarea:focus { border-color:var(--accent); }
+  .modal pre.rules { background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; font-size:11.5px; line-height:1.6; overflow-x:auto; white-space:pre; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--text-dim); }
+  .modal details summary { cursor:pointer; font-size:12.5px; color:var(--accent); font-weight:600; margin:8px 0 6px; }
 
   .form-group { margin-bottom:16px; }
   .form-label { display:block; font-size:12.5px; font-weight:600; margin-bottom:6px; color:var(--text); }
@@ -195,6 +209,15 @@
   .hidden { display:none !important; }
   #sidebarBackdrop { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:40; }
 
+  /* Pantalla de login con Firebase */
+  .gate-screen { display:flex; align-items:center; justify-content:center; height:100vh; padding:20px; overflow-y:auto; }
+  .gate-card { max-width:540px; width:100%; text-align:center; padding:20px 0; }
+  .gate-logo { width:64px; height:64px; font-size:22px; border-radius:16px; margin:0 auto 20px; background:linear-gradient(135deg,var(--accent) 0%,#8b5cf6 100%); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; }
+  .gate-title { font-size:26px; font-weight:600; letter-spacing:-.4px; margin:0 0 10px; }
+  .gate-desc { color:var(--muted); font-size:14.5px; line-height:1.7; margin:0 0 24px; }
+  .gate-error { background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.3); color:var(--danger); padding:10px 12px; border-radius:6px; font-size:12px; margin-bottom:14px; text-align:left; }
+  .gate-info { background:rgba(99,102,241,.08); border:1px solid rgba(99,102,241,.25); color:var(--text-dim); padding:10px 12px; border-radius:6px; font-size:12px; margin-bottom:14px; text-align:left; line-height:1.6; }
+
   @media (max-width:900px) {
     .app { grid-template-columns:1fr; }
     .sidebar { position:fixed; left:0; top:0; bottom:0; width:280px; z-index:50; transform:translateX(-100%); transition:transform .2s ease; box-shadow:0 0 40px rgba(0,0,0,.4); }
@@ -213,7 +236,7 @@
 </style>
 </head>
 <body>
-<div id="app"><div class="loading-overlay" style="height:100vh"><span class="spinner"></span> Cargando AI Studio Notebook...</div></div>
+<div id="app"><div class="loading-overlay" style="height:100vh"><span class="spinner"></span> Cargando...</div></div>
 <div id="modal-root"></div>
 <div id="toast-root"></div>
 <noscript><div style="padding:20px;color:#ef4444;font-family:sans-serif">Activa JavaScript para usar AI Studio Notebook.</div></noscript>
@@ -222,9 +245,32 @@
 window.addEventListener('error', function(e) {
   var el = document.getElementById('app');
   if (el && el.querySelector('.spinner')) {
-    el.innerHTML = '<div style="padding:40px;font-family:monospace;color:var(--text)"><h2 style="color:#ef4444;margin-bottom:12px">Error de arranque</h2><pre style="background:var(--bg-elev2);padding:16px;border-radius:8px;white-space:pre-wrap;overflow:auto;font-size:12px">' + (e.message || e) + '\n\n' + (e.filename || '') + ':' + (e.lineno || '') + '</pre><p style="color:var(--muted);margin-top:12px">Abre la consola (F12) para más detalles.</p></div>';
+    el.innerHTML = '<div style="padding:40px;font-family:monospace;color:var(--text)"><h2 style="color:#ef4444;margin-bottom:12px">Error de arranque</h2><pre style="background:var(--bg-elev2);padding:16px;border-radius:8px;white-space:pre-wrap;overflow:auto;font-size:12px">' + (e.message || e) + '\n\n' + (e.filename || '') + ':' + (e.lineno || '') + '</pre></div>';
   }
 });
+</script>
+
+<script type="module">
+// ============ FIREBASE (Google) ============
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, doc, collection, setDoc, deleteDoc, getDocs, getDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyB_ljIgziwul7P_ZlZSrqg2KmleG-jhED8",
+  authDomain: "estudia-aba21.firebaseapp.com",
+  projectId: "estudia-aba21",
+  storageBucket: "estudia-aba21.firebasestorage.app",
+  messagingSenderId: "191352281006",
+  appId: "1:191352281006:web:afd902a42cabd8ffb45a3f",
+  measurementId: "G-WNK746W302"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+
+const GOOGLE_G_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 
 // ============ ICONS ============
 const ICONS = {
@@ -238,6 +284,7 @@ const ICONS = {
   eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
   'eye-off': '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>',
   send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
@@ -265,6 +312,7 @@ const ICONS = {
   mic: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>',
   chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
   scale: '<path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1zM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
 };
 function icon(name, size) {
   size = size || 16;
@@ -284,17 +332,14 @@ function toast(msg, type, duration) {
   setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, duration);
 }
 
-// ============ MODELOS ============
-// Modelo por defecto: Claude Haiku (via Puter, requiere login)
-// Fallback sin login: KeylessAI (gratis, sin clave)
+// ============ MODELOS (solo gratuitos, sin clave) ============
 const MODELS = [
-  { id: 'haiku', name: 'Claude Haiku 5.5', provider: 'puter', puterModel: 'claude-haiku-5-5', desc: 'Anthropic · Rápido y potente', free: false, tag: 'HAIKU' },
-  { id: 'free-keyless', name: 'KeylessAI (GPT-4o)', provider: 'keyless', desc: 'Gratis · Sin login ni clave', free: true, tag: 'FREE' },
-  { id: 'free-llama', name: 'Llama 3.3 70B', provider: 'ovh', ovhModel: 'Meta-Llama-3_3-70B-Instruct', desc: 'Gratis · Sin login', free: true, tag: 'FREE' },
+  { id: 'keyless', name: 'KeylessAI (GPT-4o)', provider: 'keyless', desc: 'Gratis · Sin clave' },
+  { id: 'llama', name: 'Llama 3.3 70B', provider: 'ovh', ovhModel: 'Meta-Llama-3_3-70B-Instruct', desc: 'Gratis · Sin clave' },
 ];
-const DEFAULT_MODEL_ID = 'haiku';
+const DEFAULT_MODEL_ID = 'keyless';
 
-// Lista por defecto de webs de juegos / distracción
+// Lista por defecto de URLs bloqueadas en modo focus
 const DEFAULT_BLOCKLIST = [
   'roblox.com','miniclip.com','friv.com','poki.com','poki.co','y8.com',
   'coolmathgames.com','pogo.com','kongregate.com','newgrounds.com',
@@ -304,20 +349,46 @@ const DEFAULT_BLOCKLIST = [
   'youtube.com','netflix.com','primevideo.com','disneyplus.com','hulu.com',
 ];
 
+// Palabras prohibidas - SIEMPRE ACTIVO
+const DEFAULT_BLOCKED_WORDS = [
+  'github', 'gitlab', 'bitbucket',
+  'webs', 'website', 'web', 'www',
+  'codigo', 'código', 'code', 'sourcecode',
+  'juegos', 'juego', 'game', 'games', 'gaming', 'gamer',
+  'roblox', 'fortnite', 'minecraft', 'gta', 'fifa', 'callofduty',
+  'programacion', 'programación', 'programar', 'programming',
+  'html', 'css', 'javascript', 'python', 'java', 'php',
+  'minijuegos', 'friv', 'poki',
+];
+
 // ============ STATE ============
-const STORAGE_KEY = 'ai-studio-notebook-v10';
+const STORAGE_KEY = 'ai-studio-notebook-final-v1';
 
 function defaultState() {
   return {
     notebooks: [], activeNotebookId: null,
     settings: {
       modelId: DEFAULT_MODEL_ID,
-      theme: 'dark', onboarded: false,
+      theme: 'dark',
       focusMode: false,
       focusBlocklist: DEFAULT_BLOCKLIST.slice(),
+      // El filtro NO se puede desactivar:
+      blockedWords: DEFAULT_BLOCKED_WORDS.slice(),
+      updatedAt: 0,
     },
     ui: { tab: 'chat', search: '' }
   };
+}
+function ensureNotebook(nb) {
+  if (!nb || typeof nb !== 'object') nb = {};
+  nb.id = nb.id || uid();
+  nb.title = String(nb.title || 'Cuaderno');
+  nb.description = nb.description || '';
+  nb.createdAt = Number(nb.createdAt) || Date.now();
+  nb.updatedAt = Number(nb.updatedAt) || nb.createdAt;
+  ['sources','messages','documents','activity','tags'].forEach(k => { if (!Array.isArray(nb[k])) nb[k] = []; });
+  nb.favorite = !!nb.favorite;
+  return nb;
 }
 let state = loadState();
 function loadState() {
@@ -325,13 +396,16 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const p = JSON.parse(raw);
-    const merged = { ...defaultState(), ...p, settings: { ...defaultState().settings, ...(p.settings || {}) }, ui: { ...defaultState().ui, ...(p.ui || {}) } };
-    if (!MODELS.some(m => m.id === merged.settings.modelId)) merged.settings.modelId = DEFAULT_MODEL_ID;
-    if (!Array.isArray(merged.settings.focusBlocklist)) merged.settings.focusBlocklist = DEFAULT_BLOCKLIST.slice();
+    const merged = { ...defaultState(), ...p, settings: normalizeSettings({ ...defaultState().settings, ...(p.settings || {}) }), ui: { ...defaultState().ui, ...(p.ui || {}) } };
+    merged.notebooks = (Array.isArray(p.notebooks) ? p.notebooks : []).map(ensureNotebook);
     return merged;
   } catch { return defaultState(); }
 }
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error('save failed', e); } }
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error('save failed', e); }
+  // Sincronización con Firebase (Firestore): encola y agrupa escrituras
+  queueCloud();
+}
 const getActiveNotebook = () => state.notebooks.find(n => n.id === state.activeNotebookId) || null;
 const getModelDef = () => MODELS.find(m => m.id === state.settings.modelId) || MODELS[0];
 function addActivity(nb, type, description) {
@@ -340,7 +414,50 @@ function addActivity(nb, type, description) {
   nb.activity = nb.activity.slice(0, 200);
 }
 function newNotebook(title) {
-  return { id: uid(), title: title || 'Nuevo cuaderno', description: '', createdAt: Date.now(), updatedAt: Date.now(), sources: [], messages: [], documents: [], activity: [], tags: [], favorite: false };
+  return ensureNotebook({ id: uid(), title: title || 'Nuevo cuaderno', description: '', createdAt: Date.now(), updatedAt: Date.now(), favorite: false });
+}
+
+// Sesión y nube
+let googleUser = null;
+let cloudRefs = null;            // { userRef, nbCol, unsub }
+let flushTimer = null;
+let cloudStatus = 'off';         // off | connecting | saving | synced | error
+let lastCloudError = null;
+let welcomeShown = false;
+const lastPushed = {};           // nbId -> JSON serializado en el último envío correcto
+let lastPushedSettings = null;
+
+// ============ FILTRO DE PALABRAS (SIEMPRE ACTIVO) ============
+// No se puede desactivar.
+function normalizeSettings(s) {
+  const d = defaultState().settings;
+  const out = { ...d, ...(s && typeof s === 'object' ? s : {}) };
+  out.modelId = MODELS.some(m => m.id === out.modelId) ? out.modelId : d.modelId;
+  if (!Array.isArray(out.focusBlocklist)) out.focusBlocklist = d.focusBlocklist.slice();
+  if (!Array.isArray(out.blockedWords) || out.blockedWords.length === 0) out.blockedWords = d.blockedWords.slice();
+  out.theme = out.theme === 'light' ? 'light' : 'dark';
+  out.focusMode = out.focusMode === true;
+  delete out.wordFilterEnabled;
+  return out;
+}
+function findBlockedWord(text) {
+  const words = state.settings.blockedWords || [];
+  if (!words.length) return null;
+  const lower = String(text || '').toLowerCase();
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const normLower = norm(lower);
+  for (let i = 0; i < words.length; i++) {
+    const w = String(words[i] || '').trim();
+    if (!w) continue;
+    const wn = norm(w.toLowerCase());
+    const re = new RegExp('(^|[^a-z0-9])' + wn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)', 'i');
+    if (re.test(normLower)) return w;
+  }
+  return null;
+}
+function rejectBlockedWord(word, context) {
+  toast('Palabra prohibida detectada: "' + word + '". ' + (context || 'Elimínala para continuar.'), 'error', 5000);
+  return false;
 }
 
 // ============ FOCUS MODE ============
@@ -358,154 +475,274 @@ function getBlockedDomain(url) {
 }
 function toggleFocusMode() {
   state.settings.focusMode = !state.settings.focusMode;
+  state.settings.updatedAt = Date.now();
   if (state.settings.focusMode && state.ui.tab === 'activity') state.ui.tab = 'chat';
-  saveState(); render();
-  if (state.settings.focusMode) toast('Modo focus activado. URLs de juegos/distracción bloqueadas.', 'success', 4000);
+  saveState(); renderApp();
+  if (state.settings.focusMode) toast('Modo focus activado.', 'success', 3000);
   else toast('Modo focus desactivado.', 'info', 2500);
 }
 
-// ============ PUTER AUTH ============
-function isPuterSignedIn() {
-  try { return typeof puter !== 'undefined' && puter.auth && puter.auth.isSignedIn(); } catch { return false; }
+// ============ SINCRONIZACIÓN CON FIRESTORE ============
+// Estructura en la nube:
+//   users/{uid}                -> perfil + settings
+//   users/{uid}/notebooks/{id} -> cuaderno completo (fuentes, mensajes, docs, actividad)
+const CLOUD_BADGES = {
+  off:        { cls: 'cloud-off',  label: 'Nube local' },
+  connecting: { cls: 'cloud-wait', label: 'Conectando…' },
+  saving:     { cls: 'cloud-wait', label: 'Guardando…' },
+  synced:     { cls: 'cloud-ok',   label: 'Sincronizado' },
+  error:      { cls: 'cloud-err',  label: 'Error de nube' },
+};
+function setCloudStatus(s, err) {
+  cloudStatus = s;
+  if (err) lastCloudError = err;
+  updateCloudBadge();
 }
-async function puterSignIn() {
-  if (typeof puter === 'undefined' || !puter.auth) { toast('Puter.js no está disponible. Recarga la página.', 'error'); return; }
-  
-  // Detectar si la página se sirve desde file://
-  if (location.protocol === 'file:') {
-    toast('El inicio de sesión requiere servir la página desde un servidor (http://localhost o GitHub Pages). No funciona abriendo el archivo directamente.', 'error', 8000);
-    return;
-  }
-  
+function updateCloudBadge() {
+  const el = document.getElementById('cloudBadge');
+  if (!el) return;
+  const b = CLOUD_BADGES[cloudStatus] || CLOUD_BADGES.off;
+  el.className = 'badge-cloud ' + b.cls;
+  el.textContent = b.label;
+  el.title = lastCloudError
+    ? 'Firebase: ' + (lastCloudError.code || lastCloudError.message || lastCloudError)
+    : 'Datos sincronizados en Firebase (proyecto estudia-aba21)';
+}
+function queueCloud() {
+  if (!googleUser || !cloudRefs) return;
+  setCloudStatus('saving');
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => { flushTimer = null; flushCloud(); }, 900);
+}
+async function flushCloud() {
+  if (!googleUser || !cloudRefs) return;
+  const jobs = [];
   try {
-    await puter.auth.signIn();
-    toast('Sesión iniciada con Puter', 'success');
-    render();
+    for (const nb of state.notebooks) {
+      const ser = JSON.stringify(nb);
+      if (lastPushed[nb.id] !== ser) {
+        jobs.push({ id: nb.id, ser, p: pushNotebook(nb) });
+      }
+    }
+    const localIds = new Set(state.notebooks.map(n => n.id));
+    for (const id of Object.keys(lastPushed)) {
+      if (!localIds.has(id)) jobs.push({ del: id, p: deleteDoc(doc(cloudRefs.nbCol, id)) });
+    }
+    const serS = JSON.stringify(state.settings);
+    if (lastPushedSettings !== serS) {
+      jobs.push({ settings: true, ser: serS, p: pushSettings() });
+    }
+    if (jobs.length === 0) { setCloudStatus('synced'); return; }
+    const results = await Promise.allSettled(jobs.map(j => j.p));
+    let okAll = true;
+    results.forEach((r, i) => {
+      const j = jobs[i];
+      if (r.status === 'fulfilled') {
+        if (j.del) delete lastPushed[j.del];
+        else lastPushed[j.settings ? '__settings__' : j.id] = j.ser;
+      } else {
+        okAll = false;
+        console.warn('Escritura a Firestore falló', r.reason);
+        lastCloudError = r.reason;
+      }
+    });
+    setCloudStatus(okAll ? 'synced' : 'error');
   } catch (e) {
-    const msg = (e && (e.message || e.msg)) || String(e);
-    const code = (e && e.code) || '';
-    if (code === 'unsupported_origin' || msg.indexOf('origin') >= 0) {
-      toast('Error de origen: sirve la página desde http://localhost o un dominio real (no file://). Usa "python -m http.server" o publica en GitHub Pages.', 'error', 9000);
-    } else {
-      toast('Error al iniciar sesión: ' + msg, 'error', 6000);
-    }
+    console.warn('flushCloud error', e);
+    setCloudStatus('error', e);
   }
 }
-async function puterSignOut() { try { await puter.auth.signOut(); } catch {} toast('Sesión cerrada', 'info'); render(); }
-async function getPuterUser() { try { if (isPuterSignedIn()) return await puter.auth.getUser(); } catch {} return null; }
-
-// ============ AI ============
-async function callAI(prompt, opts) {
-  opts = opts || {};
-  const model = getModelDef();
-
-  // Modelo Haiku (Puter, requiere login)
-  if (model.provider === 'puter') {
-    if (!isPuterSignedIn()) throw new Error('NEED_LOGIN');
-    const fullPrompt = (opts.system ? opts.system + '\n\n---\n\n' : '') + prompt;
-    try {
-      const response = await puter.ai.chat(fullPrompt, { model: model.puterModel });
-      if (typeof response === 'string') return response;
-      if (response && response.message && response.message.content) {
-        if (Array.isArray(response.message.content)) return response.message.content.map(c => c.text || '').join('');
-        return String(response.message.content);
-      }
-      if (response && response.text) return response.text;
-      return JSON.stringify(response);
-    } catch (e) {
-      const msg = (e && e.message) || String(e);
-      if (msg.indexOf('usage-limited') >= 0 || msg.indexOf('insufficient_funds') >= 0) throw new Error('Límite diario de Puter alcanzado. Espera 24h o usa un modelo gratuito.');
-      throw new Error('Puter (' + model.name + '): ' + msg);
-    }
-  }
-
-  // KeylessAI (gratis, sin login, sin clave)
-  if (model.provider === 'keyless') {
-    const messages = [];
-    if (opts.system) messages.push({ role: 'system', content: opts.system });
-    (opts.history || []).forEach(m => messages.push({ role: m.role, content: m.content }));
-    messages.push({ role: 'user', content: prompt });
-
-    const res = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'gpt-4o', messages, max_tokens: opts.maxTokens || 4096 })
-    });
-    if (!res.ok) throw new Error('KeylessAI HTTP ' + res.status + ': ' + (await res.text()).slice(0, 300));
-    const data = await res.json();
-    const c = data.choices && data.choices[0] && data.choices[0].message;
-    if (!c || !c.content) throw new Error('KeylessAI: respuesta vacía');
-    return c.content;
-  }
-
-  // Llama (OVHcloud, gratis, sin login)
-  if (model.provider === 'ovh') {
-    const messages = [];
-    if (opts.system) messages.push({ role: 'system', content: opts.system });
-    (opts.history || []).forEach(m => messages.push({ role: m.role, content: m.content }));
-    messages.push({ role: 'user', content: prompt });
-
-    try {
-      const res = await fetch('https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: model.ovhModel, messages, max_tokens: opts.maxTokens || 4096 })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const c = data.choices && data.choices[0] && data.choices[0].message;
-        if (c && c.content) return c.content;
-      }
-    } catch (e) { console.warn('OVHcloud falló', e); }
-
-    // Fallback a KeylessAI
-    const res = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'gpt-4o', messages, max_tokens: opts.maxTokens || 4096 })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const c = data.choices && data.choices[0] && data.choices[0].message;
-      if (c && c.content) return c.content;
-    }
-    throw new Error('Servicios gratuitos no disponibles temporalmente.');
-  }
-
-  throw new Error('Proveedor no soportado');
+async function pushNotebook(nb) {
+  const data = JSON.parse(JSON.stringify(nb));
+  // Límite de seguridad por documento de Firestore (1 MiB)
+  (data.sources || []).forEach(s => {
+    if (typeof s.content === 'string' && s.content.length > 250000) s.content = s.content.slice(0, 250000) + '\n[Contenido truncado al sincronizar con la nube]';
+  });
+  (data.messages || []).forEach(m => {
+    if (typeof m.content === 'string' && m.content.length > 60000) m.content = m.content.slice(0, 60000);
+  });
+  (data.documents || []).forEach(d => {
+    if (typeof d.content === 'string' && d.content.length > 150000) d.content = d.content.slice(0, 150000);
+  });
+  data.updatedAt = nb.updatedAt || Date.now();
+  await setDoc(doc(cloudRefs.nbCol, data.id), data);
 }
-
-// ============ LOGIN POPUP ============
-function showLoginPopupIfNeeded() {
+async function pushSettings() {
+  await setDoc(cloudRefs.userRef, { settings: JSON.parse(JSON.stringify(state.settings)), updatedAt: Date.now() }, { merge: true });
+}
+function normalizeNb(data, id) {
+  return ensureNotebook({ ...data, id: data.id || id });
+}
+async function loadCloud() {
+  cloudRefs = {
+    userRef: doc(db, 'users', googleUser.uid),
+    nbCol: collection(db, 'users', googleUser.uid, 'notebooks'),
+    unsub: null,
+  };
+  setCloudStatus('connecting');
+  await setDoc(cloudRefs.userRef, {
+    email: googleUser.email, name: googleUser.name, photoURL: googleUser.picture, lastLoginAt: Date.now(),
+  }, { merge: true });
+  // Descargar y fusionar cuadernos (gana el más reciente por updatedAt)
+  const snap = await getDocs(cloudRefs.nbCol);
+  snap.docs.forEach(d => {
+    const rnb = normalizeNb(d.data(), d.id);
+    const local = state.notebooks.find(n => n.id === rnb.id);
+    if (!local) {
+      state.notebooks.push(rnb);
+      lastPushed[rnb.id] = JSON.stringify(rnb);
+    } else if ((rnb.updatedAt || 0) > (local.updatedAt || 0)) {
+      Object.assign(local, rnb);
+      lastPushed[rnb.id] = JSON.stringify(rnb);
+    }
+  });
+  // Ajustes: se adoptan los de la nube si son más recientes
   try {
-    if (!state.settings.onboarded) return;
-    if (isPuterSignedIn()) return;
-    if (sessionStorage.getItem('loginPromptDismissed') === '1') return;
-    if (document.getElementById('modal-root').children.length > 0) return;
-    openModal('Desbloquea Claude Haiku',
-      '<div style="text-align:center;padding:8px 0 16px">' +
-        '<div class="empty-icon" style="margin:0 auto 16px;color:var(--accent);background:var(--accent-soft)">' + icon('sparkle', 24) + '</div>' +
-        '<h3 style="margin:0 0 10px;font-size:17px;font-weight:600">Claude Haiku 5.5</h3>' +
-        '<p style="color:var(--muted);font-size:13px;line-height:1.65;max-width:420px;margin:0 auto 10px">Inicia sesión con tu cuenta gratuita para usar Claude Haiku. Si prefieres no hacerlo, puedes seguir usando KeylessAI (GPT-4o) sin login.</p>' +
-        '<p style="color:var(--text-dim);font-size:12px;margin:0 auto">El login requiere que la página se sirva desde http://localhost o un dominio real. No funciona con file://.</p>' +
-      '</div>',
-      '<button class="btn" id="btnSkipLoginPopup">Seguir sin login (KeylessAI)</button>' +
-      '<button class="btn btn-primary" id="btnDoLoginPopup">' + icon('login', 13) + ' Iniciar sesión</button>');
-    document.getElementById('btnSkipLoginPopup').onclick = () => {
-      try { sessionStorage.setItem('loginPromptDismissed', '1'); } catch {}
-      state.settings.modelId = 'free-keyless';
-      saveState(); closeModal(); render();
-    };
-    document.getElementById('btnDoLoginPopup').onclick = async () => {
-      try { sessionStorage.setItem('loginPromptDismissed', '1'); } catch {}
-      closeModal();
-      await puterSignIn();
-    };
-  } catch (e) { console.warn(e); }
+    const uSnap = await getDoc(cloudRefs.userRef);
+    const rs = uSnap.exists() && uSnap.data() && uSnap.data().settings;
+    if (rs && typeof rs === 'object') {
+      const rNorm = normalizeSettings(rs);
+      if ((rNorm.updatedAt || 0) >= (state.settings.updatedAt || 0)) {
+        state.settings = rNorm;
+        lastPushedSettings = JSON.stringify(rNorm);
+      }
+    }
+  } catch (e) { console.warn('No se pudieron cargar los ajustes de la nube', e); }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  subscribeCloud();
+  queueCloud(); // sube los cuadernos locales que no están en la nube
+}
+function subscribeCloud() {
+  if (!cloudRefs) return;
+  cloudRefs.unsub = onSnapshot(cloudRefs.nbCol, snap => {
+    let changed = false;
+    snap.docChanges().forEach(ch => {
+      const id = ch.doc.id;
+      if (ch.type === 'removed') {
+        if (state.notebooks.some(n => n.id === id)) { state.notebooks = state.notebooks.filter(n => n.id !== id); changed = true; }
+        delete lastPushed[id];
+      } else {
+        const rnb = normalizeNb(ch.doc.data(), id);
+        const local = state.notebooks.find(n => n.id === id);
+        if (local) {
+          if ((rnb.updatedAt || 0) > (local.updatedAt || 0)) {
+            Object.assign(local, rnb);
+            lastPushed[id] = JSON.stringify(rnb);
+            changed = true;
+          }
+        } else {
+          state.notebooks.push(rnb);
+          lastPushed[id] = JSON.stringify(rnb);
+          changed = true;
+        }
+      }
+    });
+    if (changed) {
+      if (state.activeNotebookId && !state.notebooks.some(n => n.id === state.activeNotebookId)) {
+        state.activeNotebookId = state.notebooks[0] ? state.notebooks[0].id : null;
+      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      renderApp();
+    }
+  }, err => {
+    console.warn('Error de sincronización', err);
+    setCloudStatus('error', err);
+    if (err && err.code === 'permission-denied') {
+      toast('Firestore deniega el acceso. Revisa las reglas de seguridad (Ajustes → Firebase).', 'error', 9000);
+    }
+  });
+}
+function unsubscribeCloud() {
+  if (cloudRefs && cloudRefs.unsub) { try { cloudRefs.unsub(); } catch {} }
+  if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
 }
 
-// ============ RENDER ============
-function render() {
+// ============ AUTENTICACIÓN GOOGLE (Firebase) ============
+async function signInGoogle() {
+  const errEl = document.getElementById('gateError');
+  const btn = document.getElementById('btnGoogleSignIn');
+  if (errEl) errEl.classList.add('hidden');
+  if (btn) { btn.disabled = true; const l = btn.querySelector('.gb-label'); if (l) l.textContent = 'Abriendo Google…'; }
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    await signInWithPopup(auth, provider);
+    // onAuthStateChanged se encarga del resto
+  } catch (e) {
+    if (btn) { btn.disabled = false; const l = btn.querySelector('.gb-label'); if (l) l.textContent = 'Continuar con Google'; }
+    const code = (e && e.code) || '';
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      try { await signInWithRedirect(auth, provider); return; }
+      catch (e2) { showGateError('No se pudo abrir Google Sign-In: ' + (e2.message || e2)); return; }
+    }
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') { toast('Ventana de Google cerrada', 'info'); return; }
+    if (code === 'auth/unauthorized-domain') {
+      showGateError('Este dominio no está autorizado en Firebase. Ve a Firebase Console → Authentication → Settings → Authorized domains y añade: ' + location.origin);
+      return;
+    }
+    if (code === 'auth/operation-not-allowed') {
+      showGateError('El proveedor de Google no está activado. Ve a Firebase Console → Authentication → Sign-in method → Google → Habilitar.');
+      return;
+    }
+    showGateError('Error de inicio de sesión: ' + ((e && e.message) || e));
+  }
+}
+function showGateError(msg) {
+  const el = document.getElementById('gateError');
+  if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+}
+async function signOutGoogle() {
+  try { await signOut(auth); } catch (e) { console.warn(e); }
+  googleUser = null;
+  unsubscribeCloud();
+  cloudRefs = null;
+  Object.keys(lastPushed).forEach(k => delete lastPushed[k]);
+  lastPushedSettings = null;
+  setCloudStatus('off');
+  toast('Sesión cerrada', 'info');
+  renderGate();
+}
+
+// ============ GATE: LOGIN / SINCRONIZANDO / APP ============
+function renderGate() {
   document.documentElement.setAttribute('data-theme', state.settings.theme);
-  if (!state.settings.onboarded) { renderOnboarding(); return; }
+  document.getElementById('app').innerHTML =
+    '<div class="gate-screen"><div class="gate-card">' +
+      '<div class="gate-logo">AI</div>' +
+      '<h1 class="gate-title">AI Studio Notebook</h1>' +
+      '<p class="gate-desc">Inicia sesión con Google para acceder.<br>Tus cuadernos se guardan y sincronizan en Firebase<br>(proyecto <strong>estudia-aba21</strong>).</p>' +
+      '<div class="gate-error hidden" id="gateError"></div>' +
+      '<div style="display:flex;justify-content:center;margin:20px 0">' +
+        '<button class="google-btn" id="btnGoogleSignIn">' + GOOGLE_G_SVG + '<span class="gb-label">Continuar con Google</span></button>' +
+      '</div>' +
+      '<div class="gate-info">' +
+        'Autenticación y base de datos gestionadas por <strong>Firebase Authentication</strong> y <strong>Cloud Firestore</strong> (de Google). ' +
+        'Al cerrar sesión tus datos siguen en la nube: entrarás desde cualquier dispositivo y los encontrarás igual.' +
+      '</div>' +
+      '<div style="margin-top:14px"><button class="btn btn-ghost btn-sm" id="btnThemeGate">' + icon(state.settings.theme === 'dark' ? 'sun' : 'moon', 14) + ' Cambiar tema</button></div>' +
+    '</div></div>';
+  document.getElementById('btnGoogleSignIn').onclick = signInGoogle;
+  document.getElementById('btnThemeGate').onclick = () => {
+    state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+    state.settings.updatedAt = Date.now();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    renderGate();
+  };
+}
+function renderSyncing() {
+  document.documentElement.setAttribute('data-theme', state.settings.theme);
+  document.getElementById('app').innerHTML =
+    '<div class="gate-screen"><div class="gate-card">' +
+      '<div class="gate-logo">AI</div>' +
+      '<h1 class="gate-title">Sincronizando con Firebase…</h1>' +
+      '<p class="gate-desc">Descargando tus cuadernos desde la nube (proyecto estudia-aba21).</p>' +
+      '<div style="display:flex;justify-content:center"><span class="spinner"></span></div>' +
+    '</div></div>';
+}
+
+// ============ RENDER APP ============
+function renderApp() {
+  document.documentElement.setAttribute('data-theme', state.settings.theme);
   const nb = getActiveNotebook();
   let tab = state.ui.tab || 'chat';
   if (isFocusModeActive() && tab === 'activity') tab = 'chat';
@@ -514,25 +751,25 @@ function render() {
       '<div class="main">' + renderTopbar(nb) + (nb ? renderTabs(tab) : '') + (nb ? renderContent(nb, tab) : renderNoNotebook()) + '</div>' +
     '</div>';
   bindEvents();
+  updateCloudBadge();
 }
+
+// Alias por compatibilidad
+function render() { renderGate(); }
 
 function renderSidebar() {
   const q = (state.ui.search || '').toLowerCase();
   const filtered = q ? state.notebooks.filter(n => n.title.toLowerCase().indexOf(q) >= 0 || (n.description || '').toLowerCase().indexOf(q) >= 0) : state.notebooks;
-  const signed = isPuterSignedIn();
   const focus = isFocusModeActive();
   let html = '<aside class="sidebar" id="sidebar">';
   html += '<div class="sidebar-top">';
   html += '<div class="logo"><div class="logo-mark">AI</div><div><div class="logo-text">Studio Notebook</div><div class="logo-sub">Estudio de investigación</div></div></div>';
-  html += '<div class="badge-mode">' + (focus ? 'Modo focus activo' : 'Chat gratis sin login') + '</div>';
+  html += '<div><span class="badge-mode">' + icon('cloud', 11) + ' Firebase · Google</span><span class="badge-cloud cloud-off" id="cloudBadge">Nube</span><span class="badge-filter">' + (state.settings.blockedWords || []).length + ' palabras bloqueadas</span></div>';
 
   html += '<div class="auth-bar">';
-  if (signed) {
-    html += '<div class="auth-user"><div class="auth-avatar" id="authAvatar">P</div><div class="auth-name" id="authName">Conectado</div></div>';
+  if (googleUser) {
+    html += '<div class="auth-user"><div class="auth-avatar">' + (googleUser.picture ? '<img src="' + escapeHtml(googleUser.picture) + '" alt="">' : (googleUser.name ? escapeHtml(googleUser.name[0].toUpperCase()) : 'G')) + '</div><div class="auth-name">' + escapeHtml(googleUser.name || googleUser.email) + '</div></div>';
     html += '<button class="btn btn-sm btn-ghost" id="btnSignOut">' + icon('logout', 11) + ' Salir</button>';
-  } else {
-    html += '<div class="auth-user"><div class="auth-avatar" style="background:var(--muted)">?</div><div class="auth-name">Modo invitado</div></div>';
-    html += '<button class="btn btn-sm btn-primary" id="btnSignIn">' + icon('login', 11) + ' Login</button>';
   }
   html += '</div>';
 
@@ -544,9 +781,9 @@ function renderSidebar() {
     html += '<div class="empty-list">' + (q ? 'Sin resultados' : 'No hay cuadernos todavía') + '</div>';
   } else {
     filtered.forEach(n => {
-      html += '<div class="notebook-item ' + (n.id === state.activeNotebookId ? 'active' : '') + '" data-nb-id="' + n.id + '">';
+      html += '<div class="notebook-item ' + (n.id === state.activeNotebookId ? 'active' : '') + '" data-nb-id="' + escapeHtml(n.id) + '">';
       html += '<div class="title">' + (n.favorite ? icon('star', 12) : '') + escapeHtml(n.title) + '</div>';
-      html += '<div class="meta">' + n.sources.length + ' fuentes · ' + n.documents.length + ' docs</div>';
+      html += '<div class="meta">' + (n.sources || []).length + ' fuentes · ' + (n.documents || []).length + ' docs</div>';
       html += '</div>';
     });
   }
@@ -564,11 +801,13 @@ function renderTopbar(nb) {
   if (nb) {
     html += '<div class="notebook-title"><input id="nbTitleInput" value="' + escapeHtml(nb.title) + '"></div>';
     if (isFocusModeActive()) html += '<span class="focus-badge">' + icon('eye-off', 12) + ' FOCUS</span>';
+    html += '<span class="filter-badge">' + icon('ban', 12) + ' FILTRO</span>';
     html += '<button class="btn btn-icon btn-ghost" id="btnDupNb" title="Duplicar">' + icon('copy', 15) + '</button>';
     html += '<button class="btn btn-icon btn-ghost btn-danger" id="btnDelNb" title="Eliminar">' + icon('trash', 15) + '</button>';
   } else {
     html += '<div class="notebook-title" style="color:var(--muted)">AI Studio Notebook</div>';
     if (isFocusModeActive()) html += '<span class="focus-badge">' + icon('eye-off', 12) + ' FOCUS</span>';
+    html += '<span class="filter-badge">' + icon('ban', 12) + ' FILTRO</span>';
   }
   html += '</div>';
   return html;
@@ -593,24 +832,19 @@ function renderContent(nb, tab) {
 function renderChat(nb) {
   const msgs = nb.messages || [];
   const model = getModelDef();
-  const needsLogin = model.provider === 'puter' && !isPuterSignedIn();
 
   let html = '<div class="chat-container"><div class="chat-messages" id="chatMessages">';
   if (msgs.length === 0) {
     html += '<div class="empty-state">';
     html += '<div class="empty-icon">' + icon('chat', 24) + '</div>';
     html += '<h2>Conversa con la IA</h2>';
-    if (needsLogin) {
-      html += '<p>El modelo <strong>' + escapeHtml(model.name) + '</strong> requiere iniciar sesión. Si no quieres, cambia a <strong>KeylessAI (GPT-4o)</strong> en el selector de abajo y chatea sin login.</p>';
-      html += '<button class="btn btn-primary" id="btnSignInChat">' + icon('login', 14) + ' Iniciar sesión</button>';
-    } else {
-      html += '<p>Listo para conversar. Modelo actual: <strong>' + escapeHtml(model.name) + '</strong>.</p>';
-    }
+    html += '<p>Listo para conversar. Modelo actual: <strong>' + escapeHtml(model.name) + '</strong>.</p>';
+    html += '<p style="font-size:11.5px;margin-top:10px;color:var(--danger)">' + icon('ban', 11) + ' Filtro activo: ' + (state.settings.blockedWords || []).length + ' palabras prohibidas.</p>';
     html += '</div>';
   } else {
     msgs.forEach(m => {
       const isUser = m.role === 'user';
-      html += '<div class="msg ' + m.role + '">';
+      html += '<div class="msg ' + escapeHtml(m.role) + '">';
       html += '<div class="msg-avatar">' + (isUser ? 'Tú' : icon('sparkle', 14)) + '</div>';
       html += '<div class="msg-body"><div class="msg-role">' + (isUser ? 'Tú' : 'Asistente') + '</div>';
       html += '<div class="msg-content">' + escapeHtml(m.content) + '</div>';
@@ -629,18 +863,11 @@ function renderChat(nb) {
   html += '<span class="chat-toolbar-label">Modelo</span>';
   html += '<select class="model-select" id="modelSelect">';
   MODELS.forEach(m => {
-    const lock = m.free ? '' : ' [login]';
-    html += '<option value="' + m.id + '"' + (state.settings.modelId === m.id ? ' selected' : '') + '>' + escapeHtml(m.name + lock) + '</option>';
+    html += '<option value="' + m.id + '"' + (state.settings.modelId === m.id ? ' selected' : '') + '>' + escapeHtml(m.name) + '</option>';
   });
   html += '</select>';
-  if (model.free) {
-    html += '<span class="model-badge free">' + icon('unlock', 9) + ' FREE</span>';
-  } else if (isPuterSignedIn()) {
-    html += '<span class="model-badge" style="background:rgba(16,185,129,.15);color:var(--success)">' + icon('unlock', 9) + ' PREMIUM</span>';
-  } else {
-    html += '<span class="model-badge login">' + icon('lock', 9) + ' LOGIN</span>';
-    html += '<button class="btn btn-sm btn-primary" id="btnSignInChat2" style="margin-left:auto">' + icon('login', 11) + ' Login</button>';
-  }
+  html += '<span class="model-badge free">' + icon('unlock', 9) + ' FREE</span>';
+  html += '<span class="model-badge filter" title="Filtro de palabras activo">' + icon('ban', 9) + ' FILTRO</span>';
   html += '</div>';
   html += '</div></div></div>';
   return html;
@@ -649,19 +876,20 @@ function renderChat(nb) {
 function renderSources(nb) {
   const srcs = nb.sources || [];
   let html = '<div class="section-title"><span>Fuentes (' + srcs.length + ')</span><button class="btn btn-sm btn-primary" id="btnAddSource">' + icon('plus', 13) + ' Añadir fuente</button></div>';
+  html += '<div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;font-size:12px;color:var(--danger);display:flex;align-items:center;gap:8px">' + icon('ban', 14) + '<span>Filtro activo: ' + (state.settings.blockedWords || []).length + ' palabras prohibidas en fuentes, chat y documentos.</span></div>';
   if (isFocusModeActive()) {
-    html += '<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;font-size:12px;color:var(--warning);display:flex;align-items:center;gap:8px">' + icon('shield', 14) + '<span>Modo focus activo: las URLs de juegos/distracción están bloqueadas (' + (state.settings.focusBlocklist || []).length + ' en la lista).</span></div>';
+    html += '<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;font-size:12px;color:var(--warning);display:flex;align-items:center;gap:8px">' + icon('shield', 14) + '<span>Modo focus: ' + (state.settings.focusBlocklist || []).length + ' URLs bloqueadas.</span></div>';
   }
   if (srcs.length === 0) {
-    html += '<div class="empty-state" style="padding:50px 20px"><div class="empty-icon">' + icon('book', 24) + '</div><h2>Sin fuentes todavía (opcional)</h2><p>Puedes chatear con la IA sin fuentes. Si quieres que analice documentos, importa PDFs, texto o enlaces aquí.</p><button class="btn btn-primary" id="btnAddSource2">' + icon('plus', 14) + ' Añadir fuente</button></div>';
+    html += '<div class="empty-state" style="padding:50px 20px"><div class="empty-icon">' + icon('book', 24) + '</div><h2>Sin fuentes todavía (opcional)</h2><p>Puedes chatear sin fuentes. Si quieres que la IA analice documentos, añade archivos, texto o enlaces.</p><button class="btn btn-primary" id="btnAddSource2">' + icon('plus', 14) + ' Añadir fuente</button></div>';
   } else {
     srcs.forEach(s => {
       html += '<div class="source-card">';
-      html += '<input type="checkbox" data-src-id="' + s.id + '"' + (s.selected !== false ? ' checked' : '') + '>';
-      html += '<div class="source-icon">' + (s.type || 'TXT').slice(0, 4) + '</div>';
-      html += '<div class="source-info"><div class="source-name">' + escapeHtml(s.name) + '</div><div class="source-meta">' + s.type + ' · ' + fmtDate(s.addedAt) + ' · ' + s.content.length.toLocaleString('es') + ' caracteres</div></div>';
-      html += '<button class="btn btn-icon btn-ghost" data-view-src="' + s.id + '" title="Ver">' + icon('eye', 14) + '</button>';
-      html += '<button class="btn btn-icon btn-ghost btn-danger" data-del-src="' + s.id + '" title="Eliminar">' + icon('trash', 14) + '</button>';
+      html += '<input type="checkbox" data-src-id="' + escapeHtml(s.id) + '"' + (s.selected !== false ? ' checked' : '') + '>';
+      html += '<div class="source-icon">' + escapeHtml((s.type || 'TXT').slice(0, 4)) + '</div>';
+      html += '<div class="source-info"><div class="source-name">' + escapeHtml(s.name) + '</div><div class="source-meta">' + escapeHtml(s.type) + ' · ' + fmtDate(s.addedAt) + ' · ' + (s.content || '').length.toLocaleString('es') + ' caracteres</div></div>';
+      html += '<button class="btn btn-icon btn-ghost" data-view-src="' + escapeHtml(s.id) + '" title="Ver">' + icon('eye', 14) + '</button>';
+      html += '<button class="btn btn-icon btn-ghost btn-danger" data-del-src="' + escapeHtml(s.id) + '" title="Eliminar">' + icon('trash', 14) + '</button>';
       html += '</div>';
     });
   }
@@ -706,7 +934,7 @@ function renderDocs(nb) {
     html += '<div class="empty-state" style="padding:50px 20px"><div class="empty-icon">' + icon('file', 24) + '</div><h2>Sin documentos todavía</h2><p>Usa las herramientas de Studio.</p></div>';
   } else {
     docs.forEach(d => {
-      html += '<div class="doc-card"><div class="doc-card-header"><div><div class="doc-card-title">' + escapeHtml(d.title) + '</div><div class="doc-card-meta">' + escapeHtml(d.tool) + ' · ' + fmtDate(d.createdAt) + '</div></div><div style="display:flex;gap:4px"><button class="btn btn-sm" data-view-doc="' + d.id + '">Abrir</button><button class="btn btn-sm btn-danger" data-del-doc="' + d.id + '" title="Eliminar">' + icon('trash', 12) + '</button></div></div><div class="doc-card-preview">' + escapeHtml(d.content.slice(0, 300)) + '</div></div>';
+      html += '<div class="doc-card"><div class="doc-card-header"><div><div class="doc-card-title">' + escapeHtml(d.title) + '</div><div class="doc-card-meta">' + escapeHtml(d.tool) + ' · ' + fmtDate(d.createdAt) + '</div></div><div style="display:flex;gap:4px"><button class="btn btn-sm" data-view-doc="' + escapeHtml(d.id) + '">Abrir</button><button class="btn btn-sm btn-danger" data-del-doc="' + escapeHtml(d.id) + '" title="Eliminar">' + icon('trash', 12) + '</button></div></div><div class="doc-card-preview">' + escapeHtml((d.content || '').slice(0, 300)) + '</div></div>';
     });
   }
   return html;
@@ -728,67 +956,24 @@ function renderActivity(nb) {
 function renderNoNotebook() {
   return '<div class="content"><div class="content-inner"><div class="empty-state" style="padding-top:90px">' +
     '<div class="empty-icon" style="width:64px;height:64px">' + icon('sparkle', 28) + '</div>' +
-    '<h1 style="font-size:22px;margin:0 0 8px;font-weight:600">Bienvenido a AI Studio Notebook</h1>' +
-    '<p style="font-size:14px;line-height:1.7;max-width:480px;margin:0 auto 24px">Chatea gratis sin login con KeylessAI, o inicia sesión para usar Claude Haiku.</p>' +
+    '<h1 style="font-size:22px;margin:0 0 8px;font-weight:600">Bienvenido, ' + escapeHtml((googleUser && googleUser.name) ? googleUser.name.split(' ')[0] : 'usuario') + '</h1>' +
+    '<p style="font-size:14px;line-height:1.7;max-width:480px;margin:0 auto 24px">Crea tu primer cuaderno para empezar a conversar con la IA. Todo se guardará automáticamente en Firebase y estará disponible en tus otros dispositivos.</p>' +
     '<button class="btn btn-primary" id="btnCreateFirst" style="padding:10px 20px">' + icon('plus', 15) + ' Crear mi primer cuaderno</button>' +
     '</div></div></div>';
 }
 
-function renderOnboarding() {
-  const freeM = MODELS.filter(m => m.free);
-  const premM = MODELS.filter(m => !m.free);
-  document.getElementById('app').innerHTML =
-    '<div style="display:flex;align-items:center;justify-content:center;height:100vh;padding:20px;overflow-y:auto">' +
-      '<div style="max-width:580px;width:100%;text-align:center;padding:20px 0">' +
-        '<div class="logo-mark" style="width:56px;height:56px;font-size:20px;border-radius:14px;margin:0 auto 20px">AI</div>' +
-        '<h1 style="font-size:26px;margin:0 0 10px;font-weight:600;letter-spacing:-.4px">AI Studio Notebook</h1>' +
-        '<p style="color:var(--muted);font-size:14.5px;line-height:1.7;margin:0 0 24px">Chatea gratis sin login con KeylessAI. Si quieres, inicia sesión para desbloquear <strong style="color:var(--text)">Claude Haiku 5.5</strong>.</p>' +
-        '<div style="text-align:left;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;margin-bottom:20px">' +
-          '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px">' + icon('unlock', 11) + ' Gratis · Sin login</div>' +
-          freeM.map(m => '<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span class="model-badge free">FREE</span><div style="flex:1"><div style="font-weight:600;font-size:12.5px">' + m.name + '</div></div></div>').join('') +
-          '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 12px">' + icon('lock', 11) + ' Premium · Requiere login</div>' +
-          premM.map(m => '<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span class="model-badge login">' + m.tag + '</span><div style="flex:1"><div style="font-weight:600;font-size:12.5px">' + m.name + '</div></div></div>').join('') +
-        '</div>' +
-        '<button class="btn btn-primary" id="btnStart" style="padding:11px 26px;font-size:14px">' + icon('sparkle', 15) + ' Empezar sin cuenta</button>' +
-        '<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" id="btnStartLogin">' + icon('login', 13) + ' Iniciar sesión (Claude Haiku)</button></div>' +
-      '</div>' +
-    '</div>';
-  document.getElementById('btnStart').onclick = function() {
-    state.settings.onboarded = true;
-    state.settings.modelId = 'free-keyless';
-    const nb = newNotebook('Mi primer cuaderno');
-    state.notebooks.push(nb);
-    state.activeNotebookId = nb.id;
-    state.ui.tab = 'chat';
-    addActivity(nb, 'create', 'Cuaderno creado');
-    saveState(); render();
-    setTimeout(showLoginPopupIfNeeded, 700);
-  };
-  document.getElementById('btnStartLogin').onclick = async function() {
-    state.settings.onboarded = true;
-    const nb = newNotebook('Mi primer cuaderno');
-    state.notebooks.push(nb);
-    state.activeNotebookId = nb.id;
-    state.ui.tab = 'chat';
-    addActivity(nb, 'create', 'Cuaderno creado');
-    saveState(); render();
-    await puterSignIn();
-  };
-}
-
 // ============ EVENTS ============
 function bindEvents() {
-  const bsIn = document.getElementById('btnSignIn'); if (bsIn) bsIn.addEventListener('click', puterSignIn);
-  const bsInChat = document.getElementById('btnSignInChat'); if (bsInChat) bsInChat.addEventListener('click', puterSignIn);
-  const bsInChat2 = document.getElementById('btnSignInChat2'); if (bsInChat2) bsInChat2.addEventListener('click', puterSignIn);
-  const bsOut = document.getElementById('btnSignOut'); if (bsOut) bsOut.addEventListener('click', puterSignOut);
-
+  const bsOut = document.getElementById('btnSignOut'); if (bsOut) bsOut.addEventListener('click', () => {
+    if (!confirm('¿Cerrar sesión? Tus datos quedan guardados en Firebase y podrás volver a acceder con Google.')) return;
+    signOutGoogle();
+  });
   const bf = document.getElementById('btnFocus'); if (bf) bf.addEventListener('click', toggleFocusMode);
 
   const si = document.getElementById('searchNotebooks');
   if (si) si.addEventListener('input', e => {
     state.ui.search = e.target.value;
-    render();
+    renderApp();
     const n = document.getElementById('searchNotebooks');
     if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
   });
@@ -800,31 +985,48 @@ function bindEvents() {
     state.activeNotebookId = nb.id;
     state.ui.tab = 'chat';
     addActivity(nb, 'create', 'Cuaderno creado');
-    saveState(); render(); toast('Cuaderno creado', 'success');
+    saveState(); renderApp(); toast('Cuaderno creado y sincronizado', 'success');
   });
 
   document.querySelectorAll('.notebook-item').forEach(el => {
     el.addEventListener('click', () => {
       state.activeNotebookId = el.dataset.nbId;
       state.ui.tab = 'chat';
-      saveState(); render(); closeSidebar();
+      saveState(); renderApp(); closeSidebar();
     });
   });
 
   const bt = document.getElementById('btnTheme');
   if (bt) bt.addEventListener('click', () => {
     state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
-    saveState(); render();
+    state.settings.updatedAt = Date.now();
+    saveState(); renderApp();
   });
 
   const bs = document.getElementById('btnSettings'); if (bs) bs.addEventListener('click', openSettingsModal);
   const bm = document.getElementById('btnMenu'); if (bm) bm.addEventListener('click', toggleSidebar);
 
   const ti = document.getElementById('nbTitleInput');
-  if (ti) ti.addEventListener('input', e => {
-    const nb = getActiveNotebook();
-    if (nb) { nb.title = e.target.value; nb.updatedAt = Date.now(); saveState(); }
-  });
+  if (ti) {
+    ti.addEventListener('input', e => {
+      const nb = getActiveNotebook();
+      if (!nb) return;
+      const blocked = findBlockedWord(e.target.value);
+      if (blocked) { ti.classList.add('blocked'); return; }
+      ti.classList.remove('blocked');
+      nb.title = e.target.value; nb.updatedAt = Date.now(); saveState();
+    });
+    ti.addEventListener('blur', e => {
+      const nb = getActiveNotebook();
+      if (!nb) return;
+      const blocked = findBlockedWord(e.target.value);
+      if (blocked) {
+        toast('Título contiene palabra prohibida: "' + blocked + '". Revertido.', 'error', 5000);
+        e.target.value = nb.title;
+        ti.classList.remove('blocked');
+      }
+    });
+  }
 
   const bd = document.getElementById('btnDupNb');
   if (bd) bd.addEventListener('click', () => {
@@ -835,16 +1037,16 @@ function bindEvents() {
     addActivity(c, 'create', 'Cuaderno duplicado');
     state.notebooks.unshift(c);
     state.activeNotebookId = c.id;
-    saveState(); render(); toast('Cuaderno duplicado', 'success');
+    saveState(); renderApp(); toast('Cuaderno duplicado', 'success');
   });
 
   const bdel = document.getElementById('btnDelNb');
   if (bdel) bdel.addEventListener('click', () => {
     const nb = getActiveNotebook(); if (!nb) return;
-    if (!confirm('¿Eliminar el cuaderno "' + nb.title + '"?')) return;
+    if (!confirm('¿Eliminar el cuaderno "' + nb.title + '"? También se eliminará de Firebase.')) return;
     state.notebooks = state.notebooks.filter(n => n.id !== nb.id);
     state.activeNotebookId = state.notebooks[0] ? state.notebooks[0].id : null;
-    saveState(); render(); toast('Cuaderno eliminado', 'info');
+    saveState(); renderApp(); toast('Cuaderno eliminado', 'info');
   });
 
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
@@ -852,7 +1054,7 @@ function bindEvents() {
       toast('Desactiva el modo focus para ver la actividad', 'info');
       return;
     }
-    state.ui.tab = t.dataset.tab; saveState(); render();
+    state.ui.tab = t.dataset.tab; saveState(); renderApp();
   }));
 
   const bas = document.getElementById('btnAddSource'); if (bas) bas.addEventListener('click', openAddSourceModal);
@@ -860,55 +1062,60 @@ function bindEvents() {
 
   document.querySelectorAll('[data-src-id]').forEach(cb => cb.addEventListener('change', e => {
     const nb = getActiveNotebook();
-    const src = nb.sources.find(s => s.id === e.target.dataset.srcId);
+    const src = (nb.sources || []).find(s => s.id === e.target.dataset.srcId);
     if (src) { src.selected = e.target.checked; saveState(); }
   }));
 
   document.querySelectorAll('[data-del-src]').forEach(b => b.addEventListener('click', () => {
     const nb = getActiveNotebook();
-    const src = nb.sources.find(s => s.id === b.dataset.delSrc);
+    const src = (nb.sources || []).find(s => s.id === b.dataset.delSrc);
     if (!src) return;
     if (!confirm('¿Eliminar la fuente "' + src.name + '"?')) return;
     nb.sources = nb.sources.filter(s => s.id !== src.id);
     addActivity(nb, 'source', 'Fuente eliminada: ' + src.name);
-    saveState(); render(); toast('Fuente eliminada', 'info');
+    nb.updatedAt = Date.now();
+    saveState(); renderApp(); toast('Fuente eliminada', 'info');
   }));
 
   document.querySelectorAll('[data-view-src]').forEach(b => b.addEventListener('click', () => {
     const nb = getActiveNotebook();
-    const src = nb.sources.find(s => s.id === b.dataset.viewSrc);
+    const src = (nb.sources || []).find(s => s.id === b.dataset.viewSrc);
     if (src) showSourceModal(src);
   }));
 
   const ci = document.getElementById('chatInput');
   if (ci) {
     ci.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
-    ci.addEventListener('input', () => { ci.style.height = 'auto'; ci.style.height = Math.min(ci.scrollHeight, 160) + 'px'; });
+    ci.addEventListener('input', () => {
+      ci.style.height = 'auto'; ci.style.height = Math.min(ci.scrollHeight, 160) + 'px';
+      const blocked = findBlockedWord(ci.value);
+      ci.style.borderBottom = blocked ? '2px solid var(--danger)' : 'none';
+    });
   }
   const bsend = document.getElementById('btnSend'); if (bsend) bsend.addEventListener('click', sendChat);
 
   const ms = document.getElementById('modelSelect');
   if (ms) ms.addEventListener('change', e => {
     state.settings.modelId = e.target.value;
+    state.settings.updatedAt = Date.now();
     saveState();
-    const m = getModelDef();
-    if (!m.free && !isPuterSignedIn()) toast('Inicia sesión para usar ' + m.name + '. O usa KeylessAI.', 'info', 4500);
-    else toast('Modelo: ' + m.name, 'info', 2000);
-    render();
+    toast('Modelo: ' + getModelDef().name, 'info', 2000);
+    renderApp();
   });
 
   document.querySelectorAll('[data-tool]').forEach(el => el.addEventListener('click', () => runStudioTool(el.dataset.tool)));
 
   document.querySelectorAll('[data-view-doc]').forEach(b => b.addEventListener('click', () => {
     const nb = getActiveNotebook();
-    const d = nb.documents.find(x => x.id === b.dataset.viewDoc);
+    const d = (nb.documents || []).find(x => x.id === b.dataset.viewDoc);
     if (d) showDocumentModal(d);
   }));
   document.querySelectorAll('[data-del-doc]').forEach(b => b.addEventListener('click', () => {
     const nb = getActiveNotebook();
     if (!confirm('¿Eliminar este documento?')) return;
     nb.documents = nb.documents.filter(d => d.id !== b.dataset.delDoc);
-    saveState(); render(); toast('Documento eliminado', 'info');
+    nb.updatedAt = Date.now();
+    saveState(); renderApp(); toast('Documento eliminado', 'info');
   }));
 
   const bcf = document.getElementById('btnCreateFirst');
@@ -916,19 +1123,10 @@ function bindEvents() {
     const nb = newNotebook('Mi primer cuaderno');
     state.notebooks.unshift(nb); state.activeNotebookId = nb.id;
     state.ui.tab = 'chat'; addActivity(nb, 'create', 'Cuaderno creado');
-    saveState(); render();
+    saveState(); renderApp();
   });
 
   const cm = document.getElementById('chatMessages'); if (cm) cm.scrollTop = cm.scrollHeight;
-
-  if (isPuterSignedIn()) {
-    getPuterUser().then(u => {
-      if (u) {
-        const n = document.getElementById('authName'); if (n) n.textContent = u.username || 'Conectado';
-        const a = document.getElementById('authAvatar'); if (a) a.textContent = (u.username || 'P')[0].toUpperCase();
-      }
-    }).catch(()=>{});
-  }
 }
 
 function toggleSidebar() {
@@ -947,15 +1145,16 @@ function closeSidebar() {
 // ============ CHAT ============
 async function sendChat() {
   const nb = getActiveNotebook(); if (!nb) return;
-  const model = getModelDef();
   const input = document.getElementById('chatInput');
   const text = input.value.trim(); if (!text) return;
-  if (!model.free && !isPuterSignedIn()) { showLoginRequiredModal(model); return; }
 
-  const sel = nb.sources.filter(s => s.selected !== false);
+  const blocked = findBlockedWord(text);
+  if (blocked) { rejectBlockedWord(blocked, 'Tu mensaje contiene una palabra prohibida.'); return; }
+
+  const sel = (nb.sources || []).filter(s => s.selected !== false);
   nb.messages.push({ id: uid(), role: 'user', content: text, createdAt: Date.now() });
-  input.value = ''; input.style.height = 'auto';
-  saveState(); render();
+  input.value = ''; input.style.height = 'auto'; input.style.borderBottom = 'none';
+  saveState(); renderApp();
 
   const msgs = document.getElementById('chatMessages');
   if (msgs) {
@@ -976,29 +1175,29 @@ async function sendChat() {
     }
     const history = nb.messages.slice(0, -1).slice(-10).map(m => ({ role: m.role, content: m.content }));
     const reply = await callAI(text, { system, history });
+
+    // Filtro en la respuesta
+    const blockedReply = findBlockedWord(reply);
+    if (blockedReply) {
+      nb.messages.push({
+        id: uid(), role: 'assistant',
+        content: '[Respuesta bloqueada por el filtro de palabras. La respuesta del modelo contenía una palabra prohibida: "' + blockedReply + '". Prueba a reformular tu pregunta.]',
+        references, createdAt: Date.now()
+      });
+      addActivity(nb, 'chat', 'Respuesta bloqueada por filtro');
+      nb.updatedAt = Date.now();
+      saveState(); renderApp();
+      return;
+    }
+
     nb.messages.push({ id: uid(), role: 'assistant', content: reply, references, createdAt: Date.now() });
     addActivity(nb, 'chat', sel.length > 0 ? 'Consulta con fuentes' : 'Consulta general');
     nb.updatedAt = Date.now();
-    saveState(); render();
+    saveState(); renderApp();
   } catch (e) {
-    if (e.message === 'NEED_LOGIN') { showLoginRequiredModal(model); return; }
     toast('Error: ' + e.message, 'error', 8000);
-    render();
+    renderApp();
   }
-}
-
-function showLoginRequiredModal(model) {
-  openModal('Iniciar sesión requerido',
-    '<div style="text-align:center;padding:8px 0 16px">' +
-      '<div class="empty-icon" style="margin:0 auto 16px;color:var(--warning)">' + icon('lock', 22) + '</div>' +
-      '<h3 style="margin:0 0 8px;font-size:16px;font-weight:600">' + escapeHtml(model.name) + ' requiere iniciar sesión</h3>' +
-      '<p style="color:var(--muted);font-size:13px;line-height:1.65;max-width:400px;margin:0 auto">Inicia sesión con tu cuenta gratuita de Puter. El login solo funciona si la página se sirve desde http://localhost o un dominio real.</p>' +
-      '<p style="color:var(--text-dim);font-size:12px;margin-top:16px">¿Prefieres no iniciar sesión? Cambia a <strong>KeylessAI (GPT-4o)</strong> en el selector del chat.</p>' +
-    '</div>',
-    '<button class="btn" id="btnCancelLoginModal">Cancelar</button>' +
-    '<button class="btn btn-primary" id="btnLoginNow">' + icon('login', 13) + ' Iniciar sesión</button>');
-  document.getElementById('btnCancelLoginModal').onclick = closeModal;
-  document.getElementById('btnLoginNow').onclick = async () => { closeModal(); await puterSignIn(); };
 }
 
 function buildContext(sources, maxChars) {
@@ -1007,11 +1206,61 @@ function buildContext(sources, maxChars) {
   for (let i = 0; i < sources.length; i++) {
     if (budget <= 0) break;
     const s = sources[i];
-    const chunk = s.content.slice(0, Math.min(8000, budget));
+    const chunk = (s.content || '').slice(0, Math.min(8000, budget));
     parts.push('### ' + s.name + ' (' + s.type + ')\n' + chunk);
     budget -= chunk.length;
   }
   return parts.join('\n\n');
+}
+
+// ============ AI (solo gratuitos) ============
+async function callAI(prompt, opts) {
+  opts = opts || {};
+  const model = getModelDef();
+  const messages = [];
+  if (opts.system) messages.push({ role: 'system', content: opts.system });
+  (opts.history || []).forEach(m => messages.push({ role: m.role, content: m.content }));
+  messages.push({ role: 'user', content: prompt });
+
+  if (model.provider === 'keyless') {
+    const res = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'gpt-4o', messages, max_tokens: opts.maxTokens || 4096 })
+    });
+    if (!res.ok) throw new Error('KeylessAI HTTP ' + res.status + ': ' + (await res.text()).slice(0, 300));
+    const data = await res.json();
+    const c = data.choices && data.choices[0] && data.choices[0].message;
+    if (!c || !c.content) throw new Error('KeylessAI: respuesta vacía');
+    return c.content;
+  }
+
+  if (model.provider === 'ovh') {
+    try {
+      const res = await fetch('https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: model.ovhModel, messages, max_tokens: opts.maxTokens || 4096 })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const c = data.choices && data.choices[0] && data.choices[0].message;
+        if (c && c.content) return c.content;
+      }
+    } catch (e) { console.warn('OVHcloud falló', e); }
+    // Fallback a KeylessAI
+    const res = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'gpt-4o', messages, max_tokens: opts.maxTokens || 4096 })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const c = data.choices && data.choices[0] && data.choices[0].message;
+      if (c && c.content) return c.content;
+    }
+    throw new Error('Servicios no disponibles temporalmente. Espera unos minutos.');
+  }
+
+  throw new Error('Proveedor no soportado');
 }
 
 // ============ STUDIO ============
@@ -1033,12 +1282,10 @@ const TOOL_PROMPTS = {
 
 async function runStudioTool(toolId) {
   const nb = getActiveNotebook(); if (!nb) return;
-  const model = getModelDef();
-  if (!model.free && !isPuterSignedIn()) { showLoginRequiredModal(model); return; }
-  const sel = nb.sources.filter(s => s.selected !== false);
+  const sel = (nb.sources || []).filter(s => s.selected !== false);
   const tool = STUDIO_TOOLS.find(t => t.id === toolId);
   const prompt = TOOL_PROMPTS[toolId];
-  if (!prompt) return;
+  if (!prompt || !tool) return;
 
   showLoadingModal('Generando: ' + tool.name);
   try {
@@ -1046,15 +1293,22 @@ async function runStudioTool(toolId) {
     if (sel.length > 0) system = 'Eres experto generando contenido educativo en español. Usa EXCLUSIVAMENTE las fuentes.\n\nFUENTES:\n' + buildContext(sel, 80000);
     else system = 'Eres experto generando contenido educativo en español. Usa tu conocimiento general.';
     const result = await callAI(prompt, { system, maxTokens: 8000 });
-    const doc = { id: uid(), tool: tool.name, title: tool.name + ' — ' + new Date().toLocaleDateString('es-ES'), content: result, createdAt: Date.now() };
+
+    const blockedInResult = findBlockedWord(result);
+    if (blockedInResult) {
+      closeModal();
+      rejectBlockedWord(blockedInResult, 'El contenido generado contiene una palabra prohibida. Prueba con otro tema.');
+      return;
+    }
+
+    const doc_ = { id: uid(), tool: tool.name, title: tool.name + ' — ' + new Date().toLocaleDateString('es-ES'), content: result, createdAt: Date.now() };
     nb.documents = nb.documents || [];
-    nb.documents.unshift(doc);
+    nb.documents.unshift(doc_);
     addActivity(nb, 'studio', 'Generado: ' + tool.name);
     nb.updatedAt = Date.now();
-    saveState(); closeModal(); render(); showDocumentModal(doc);
+    saveState(); closeModal(); renderApp(); showDocumentModal(doc_);
   } catch (e) {
     closeModal();
-    if (e.message === 'NEED_LOGIN') { showLoginRequiredModal(model); return; }
     toast('Error: ' + e.message, 'error', 8000);
   }
 }
@@ -1076,9 +1330,9 @@ function escClose(e) { if (e.key === 'Escape') closeModal(); }
 function closeModal() { document.getElementById('modal-root').innerHTML = ''; document.removeEventListener('keydown', escClose); }
 function showLoadingModal(text) { openModal('Procesando', '<div class="loading-overlay"><span class="spinner"></span> ' + escapeHtml(text) + '</div>'); }
 function showSourceModal(src) { openModal(src.name, '<div style="margin-bottom:12px;font-size:12px;color:var(--muted)">' + escapeHtml(src.type) + ' · ' + fmtDate(src.addedAt) + '</div><textarea readonly style="min-height:400px">' + escapeHtml(src.content) + '</textarea>'); }
-function showDocumentModal(doc) {
-  openModal(doc.title,
-    '<div style="margin-bottom:12px;font-size:12px;color:var(--muted)">' + escapeHtml(doc.tool) + ' · ' + fmtDate(doc.createdAt) + '</div><textarea id="docEditContent">' + escapeHtml(doc.content) + '</textarea>',
+function showDocumentModal(docArg) {
+  openModal(docArg.title,
+    '<div style="margin-bottom:12px;font-size:12px;color:var(--muted)">' + escapeHtml(docArg.tool) + ' · ' + fmtDate(docArg.createdAt) + '</div><textarea id="docEditContent">' + escapeHtml(docArg.content) + '</textarea>',
     '<button class="btn btn-sm" id="btnCopyDoc">' + icon('copy', 13) + ' Copiar</button>' +
     '<button class="btn btn-sm" id="btnExportMd">.md</button>' +
     '<button class="btn btn-sm" id="btnExportTxt">.txt</button>' +
@@ -1086,14 +1340,17 @@ function showDocumentModal(doc) {
     '<button class="btn btn-sm btn-primary" id="btnSaveDoc">' + icon('check', 13) + ' Guardar</button>',
     { wide: true });
   document.getElementById('btnCopyDoc').onclick = () => { navigator.clipboard.writeText(document.getElementById('docEditContent').value); toast('Copiado', 'success'); };
-  document.getElementById('btnExportMd').onclick = () => downloadFile(doc.title + '.md', document.getElementById('docEditContent').value, 'text/markdown');
-  document.getElementById('btnExportTxt').onclick = () => downloadFile(doc.title + '.txt', document.getElementById('docEditContent').value, 'text/plain');
-  document.getElementById('btnExportPdf').onclick = () => exportToPDF(doc.title, document.getElementById('docEditContent').value);
+  document.getElementById('btnExportMd').onclick = () => downloadFile(docArg.title + '.md', document.getElementById('docEditContent').value, 'text/markdown');
+  document.getElementById('btnExportTxt').onclick = () => downloadFile(docArg.title + '.txt', document.getElementById('docEditContent').value, 'text/plain');
+  document.getElementById('btnExportPdf').onclick = () => exportToPDF(docArg.title, document.getElementById('docEditContent').value);
   document.getElementById('btnSaveDoc').onclick = () => {
+    const content = document.getElementById('docEditContent').value;
+    const blocked = findBlockedWord(content);
+    if (blocked) { rejectBlockedWord(blocked, 'El documento contiene una palabra prohibida.'); return; }
     const nb = getActiveNotebook();
-    const d = nb.documents.find(x => x.id === doc.id);
-    if (d) d.content = document.getElementById('docEditContent').value;
-    saveState(); closeModal(); render(); toast('Documento guardado', 'success');
+    const d = (nb.documents || []).find(x => x.id === docArg.id);
+    if (d) { d.content = content; nb.updatedAt = Date.now(); }
+    saveState(); closeModal(); renderApp(); toast('Documento guardado', 'success');
   };
 }
 function downloadFile(name, content, mime) {
@@ -1106,12 +1363,12 @@ async function exportToPDF(title, content) {
   try {
     const mod = await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
     const jsPDF = mod.jsPDF || (mod.default && mod.default.jsPDF) || mod.default;
-    const doc = new jsPDF();
-    const lines = doc.splitTextToSize(content, 180);
+    const pdfDoc = new jsPDF();
+    const lines = pdfDoc.splitTextToSize(content, 180);
     let y = 20;
-    doc.setFontSize(16); doc.text(title, 15, y); y += 10; doc.setFontSize(10);
-    for (const line of lines) { if (y > 280) { doc.addPage(); y = 20; } doc.text(line, 15, y); y += 6; }
-    doc.save(title + '.pdf'); toast('PDF generado', 'success');
+    pdfDoc.setFontSize(16); pdfDoc.text(title, 15, y); y += 10; pdfDoc.setFontSize(10);
+    for (const line of lines) { if (y > 280) { pdfDoc.addPage(); y = 20; } pdfDoc.text(line, 15, y); y += 6; }
+    pdfDoc.save(title + '.pdf'); toast('PDF generado', 'success');
   } catch (e) { toast('Error PDF: ' + e.message, 'error'); }
 }
 
@@ -1121,12 +1378,12 @@ function openAddSourceModal() {
     '<div class="form-group"><label class="form-label">Tipo de fuente</label>' +
       '<select class="form-input" id="srcType">' +
         '<option value="file">Archivo (PDF, TXT, MD, DOCX)</option>' +
-        '<option value="url">Enlace web</option>' +
+        '<option value="url">Enlace externo</option>' +
         '<option value="text">Texto pegado</option>' +
       '</select>' +
     '</div>' +
     '<div class="form-group" id="fileGroup"><label class="form-label">Archivo</label><input type="file" id="srcFile" class="form-input" accept=".pdf,.txt,.md,.docx,.doc,.markdown,text/*"><div class="form-hint">PDF, TXT, Markdown o DOCX.</div></div>' +
-    '<div class="form-group hidden" id="urlGroup"><label class="form-label">URL</label><input type="url" id="srcUrl" class="form-input" placeholder="https://..."><div class="form-hint">' + (isFocusModeActive() ? '⚠ Modo focus activo: se bloquearán URLs de juegos/distracción.' : 'Algunos sitios bloquean peticiones desde el navegador (CORS).') + '</div></div>' +
+    '<div class="form-group hidden" id="urlGroup"><label class="form-label">URL</label><input type="url" id="srcUrl" class="form-input" placeholder="https://..."><div class="form-hint">' + (isFocusModeActive() ? 'Modo focus activo: se bloquearán URLs no permitidas.' : 'Algunos sitios no permiten descargas directas.') + '</div></div>' +
     '<div class="form-group hidden" id="textGroup"><label class="form-label">Nombre</label><input type="text" id="srcTextName" class="form-input" placeholder="Mi nota"><label class="form-label" style="margin-top:10px">Contenido</label><textarea id="srcTextContent" style="min-height:200px" placeholder="Pega aquí el texto..."></textarea></div>',
     '<button class="btn" id="btnCancelSource">Cancelar</button><button class="btn btn-primary" id="btnAddSourceConfirm">Añadir fuente</button>');
 
@@ -1149,39 +1406,57 @@ function openAddSourceModal() {
       if (type === 'file') {
         const file = document.getElementById('srcFile').files[0];
         if (!file) { toast('Selecciona un archivo', 'error'); return; }
-        name = file.name; extType = (file.name.split('.').pop() || '').toUpperCase();
-        showLoadingModal('Procesando archivo...'); content = await extractFileContent(file); closeModal();
+        name = file.name;
+        const bName = findBlockedWord(name);
+        if (bName) { rejectBlockedWord(bName, 'El nombre del archivo contiene una palabra prohibida.'); return; }
+        extType = (file.name.split('.').pop() || '').toUpperCase();
+        showLoadingModal('Procesando archivo...');
+        content = await extractFileContent(file);
+        closeModal();
+        const bContent = findBlockedWord(content);
+        if (bContent) { rejectBlockedWord(bContent, 'El contenido del archivo contiene una palabra prohibida.'); return; }
       } else if (type === 'url') {
         const url = document.getElementById('srcUrl').value.trim();
         if (!url) { toast('Introduce una URL', 'error'); return; }
         if (isFocusModeActive() && isUrlBlocked(url)) {
           closeModal();
-          toast('Modo focus: "' + getBlockedDomain(url) + '" está bloqueado. Desactívalo para añadir esta URL.', 'error', 7000);
+          toast('Modo focus: "' + getBlockedDomain(url) + '" está bloqueado.', 'error', 7000);
           return;
         }
+        const bUrl = findBlockedWord(url);
+        if (bUrl) { rejectBlockedWord(bUrl, 'La URL contiene una palabra prohibida.'); return; }
         name = url; extType = 'URL';
         showLoadingModal('Descargando contenido...');
         try {
           const res = await fetch(url);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const html = await res.text();
-          const doc = new DOMParser().parseFromString(html, 'text/html');
-          doc.querySelectorAll('script,style,nav,footer,header,aside').forEach(el => el.remove());
-          content = (doc.body.innerText || doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+          const doc_ = new DOMParser().parseFromString(html, 'text/html');
+          doc_.querySelectorAll('script,style,nav,footer,header,aside').forEach(el => el.remove());
+          content = (doc_.body.innerText || doc_.body.textContent || '').replace(/\s+/g, ' ').trim();
         } catch (e) {
-          closeModal(); toast('No se pudo descargar (CORS). Copia el texto manualmente.', 'error', 6000); return;
+          closeModal();
+          toast('No se pudo descargar el contenido. Copia el texto manualmente.', 'error', 6000);
+          return;
         }
         closeModal();
+        const bContent = findBlockedWord(content);
+        if (bContent) { rejectBlockedWord(bContent, 'El contenido descargado contiene una palabra prohibida.'); return; }
       } else {
         name = document.getElementById('srcTextName').value.trim() || 'Nota';
-        content = document.getElementById('srcTextContent').value.trim(); extType = 'TXT';
+        const bName = findBlockedWord(name);
+        if (bName) { rejectBlockedWord(bName, 'El nombre contiene una palabra prohibida.'); return; }
+        content = document.getElementById('srcTextContent').value.trim();
+        extType = 'TXT';
         if (!content) { toast('Introduce contenido', 'error'); return; }
+        const bContent = findBlockedWord(content);
+        if (bContent) { rejectBlockedWord(bContent, 'El texto contiene una palabra prohibida.'); return; }
       }
       if (!content || content.length < 5) { toast('El contenido está vacío', 'error'); return; }
       nb.sources.push({ id: uid(), name, type: extType, content, addedAt: Date.now(), selected: true });
       addActivity(nb, 'source', 'Fuente añadida: ' + name);
       nb.updatedAt = Date.now();
-      saveState(); closeModal(); render(); toast('Fuente añadida', 'success');
+      saveState(); closeModal(); renderApp(); toast('Fuente añadida', 'success');
     } catch (e) { closeModal(); toast('Error: ' + e.message, 'error', 6000); }
   };
 }
@@ -1219,38 +1494,59 @@ async function extractFileContent(file) {
 // ============ SETTINGS ============
 function openSettingsModal() {
   const s = state.settings;
+  const statusBadge = CLOUD_BADGES[cloudStatus] || CLOUD_BADGES.off;
   openModal('Ajustes',
-    '<div class="form-group"><label class="form-label">Sesión</label>' +
-      (isPuterSignedIn()
-        ? '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elev2);border-radius:6px"><span class="model-badge" style="background:rgba(16,185,129,.15);color:var(--success)">' + icon('check', 10) + ' Conectado</span><span style="flex:1;font-size:12px;color:var(--text-dim)">Tienes acceso a Claude Haiku</span><button class="btn btn-sm" id="btnSignOutSettings">Cerrar sesión</button></div>'
-        : '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elev2);border-radius:6px"><span class="model-badge login">' + icon('lock', 10) + ' Invitado</span><span style="flex:1;font-size:12px;color:var(--text-dim)">Inicia sesión para Claude Haiku</span><button class="btn btn-sm btn-primary" id="btnSignInSettings">Iniciar sesión</button></div>') +
+    '<div class="form-group"><label class="form-label">Sesión y sincronización (Firebase · Google)</label>' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elev2);border-radius:6px;margin-bottom:8px;flex-wrap:wrap">' +
+        '<span class="model-badge free">' + icon('check', 10) + ' Conectado</span>' +
+        '<span style="flex:1;font-size:12px;color:var(--text-dim)">' + escapeHtml((googleUser && googleUser.email) || '') + '</span>' +
+        '<span class="badge-cloud ' + statusBadge.cls + '" style="margin-bottom:0">' + statusBadge.label + '</span>' +
+        '<button class="btn btn-sm" id="btnSignOutSettings">Cerrar sesión</button>' +
+      '</div>' +
+      '<div class="form-hint">Proyecto: <strong>estudia-aba21</strong> · Auth: Google · Base de datos: Cloud Firestore. ' +
+      'Estructura: <code>users/{uid}</code> (ajustes) y <code>users/{uid}/notebooks/{id}</code> (cuadernos).</div>' +
+      '<details><summary>Ver reglas de Firestore recomendadas</summary>' +
+        '<pre class="rules">rules_version = \'2\';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /users/{uid} {\n      allow read, write: if request.auth != null\n        &amp;&amp; request.auth.uid == uid;\n      match /notebooks/{nbId} {\n        allow read, write: if request.auth != null\n          &amp;&amp; request.auth.uid == uid;\n      }\n    }\n  }\n}</pre>' +
+        '<div class="form-hint">Pégala en Firebase Console → Firestore Database → Reglas → Publicar.</div>' +
+      '</details>' +
     '</div>' +
     '<hr style="border:none;border-top:1px solid var(--border);margin:20px 0">' +
-    '<div class="form-group"><label class="form-label">Modo focus</label>' +
-      '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elev2);border-radius:6px">' +
-        '<span class="model-badge ' + (isFocusModeActive() ? 'login' : 'free') + '">' + (isFocusModeActive() ? 'ACTIVO' : 'INACTIVO') + '</span>' +
-        '<span style="flex:1;font-size:12px;color:var(--text-dim)">' + (isFocusModeActive() ? 'URLs de juegos bloqueadas' : 'Actívalo para bloquear distracciones') + '</span>' +
+    '<div class="form-group">' +
+      '<label class="form-label">Filtro de palabras (siempre activo)</label>' +
+      '<div style="padding:10px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:6px;margin-bottom:8px;font-size:12px;color:var(--danger);line-height:1.6">' +
+        icon('ban', 12) + ' Este filtro no se puede desactivar. Bloquea estas palabras en chat, títulos, fuentes y documentos.' +
+      '</div>' +
+      '<label class="form-label" style="margin-top:10px">Palabras prohibidas (una por línea)</label>' +
+      '<textarea id="blockedWordsInput" style="min-height:140px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6">' + escapeHtml((s.blockedWords || []).join('\n')) + '</textarea>' +
+      '<div class="form-hint">Comparación sin acentos, por palabra completa. Puedes añadir o quitar palabras, pero no desactivar el filtro.</div>' +
+    '</div>' +
+    '<hr style="border:none;border-top:1px solid var(--border);margin:20px 0">' +
+    '<div class="form-group"><label class="form-label">Modo focus (bloqueo de URLs)</label>' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elev2);border-radius:6px;margin-bottom:8px">' +
+        '<span class="model-badge ' + (isFocusModeActive() ? 'filter' : 'free') + '">' + (isFocusModeActive() ? 'ACTIVO' : 'INACTIVO') + '</span>' +
+        '<span style="flex:1;font-size:12px;color:var(--text-dim)">' + (isFocusModeActive() ? 'URLs bloqueadas' : 'Actívalo para bloquear distracciones') + '</span>' +
         '<button class="btn btn-sm" id="btnToggleFocusSettings">' + (isFocusModeActive() ? 'Desactivar' : 'Activar') + '</button>' +
       '</div>' +
-    '</div>' +
-    '<div class="form-group"><label class="form-label">URLs bloqueadas en modo focus</label>' +
-      '<textarea id="focusBlocklistInput" style="min-height:140px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6">' + escapeHtml((s.focusBlocklist || []).join('\n')) + '</textarea>' +
-      '<div class="form-hint">Una URL o dominio por línea. Se bloquean al añadir fuentes externas. <strong>Nota:</strong> una web app no puede bloquear otras pestañas del navegador — solo dentro de esta app.</div>' +
+      '<label class="form-label">URLs bloqueadas (una por línea)</label>' +
+      '<textarea id="focusBlocklistInput" style="min-height:100px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6">' + escapeHtml((s.focusBlocklist || []).join('\n')) + '</textarea>' +
+      '<div class="form-hint">Se aplican al añadir fuentes externas.</div>' +
     '</div>' +
     '<hr style="border:none;border-top:1px solid var(--border);margin:20px 0">' +
-    '<div class="form-group"><label class="form-label">Copia de seguridad</label><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" id="btnExportAll">' + icon('download', 13) + ' Exportar JSON</button><label class="btn btn-sm" style="cursor:pointer">' + icon('upload', 13) + ' Importar JSON<input type="file" id="importFile" accept=".json" style="display:none"></label></div></div>' +
-    '<div class="form-group" style="margin-bottom:0"><button class="btn btn-sm btn-danger" id="btnResetAll">' + icon('trash', 13) + ' Borrar todos los datos</button></div>',
+    '<div class="form-group"><label class="form-label">Copia de seguridad</label><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" id="btnExportAll">' + icon('download', 13) + ' Exportar JSON</button><label class="btn btn-sm" style="cursor:pointer">' + icon('upload', 13) + ' Importar JSON<input type="file" id="importFile" accept=".json" style="display:none"></label></div><div class="form-hint">Al importar, los datos se restauran aquí y se suben a Firebase automáticamente.</div></div>' +
+    '<div class="form-group" style="margin-bottom:0"><button class="btn btn-sm btn-danger" id="btnResetAll">' + icon('trash', 13) + ' Borrar todos los datos</button><div class="form-hint">Elimina los cuadernos de este navegador Y también de Firebase.</div></div>',
     '<button class="btn" id="btnCancelSettings">Cancelar</button><button class="btn btn-primary" id="btnSaveSettings">' + icon('check', 13) + ' Guardar</button>');
 
-  const bIn = document.getElementById('btnSignInSettings'); if (bIn) bIn.onclick = async () => { closeModal(); await puterSignIn(); };
-  const bOut = document.getElementById('btnSignOutSettings'); if (bOut) bOut.onclick = async () => { closeModal(); await puterSignOut(); };
-  const bTog = document.getElementById('btnToggleFocusSettings'); if (bTog) bTog.onclick = () => { closeModal(); toggleFocusMode(); };
+  const bOut = document.getElementById('btnSignOutSettings'); if (bOut) bOut.onclick = () => { closeModal(); if (confirm('¿Cerrar sesión?')) signOutGoogle(); };
+  const bTogF = document.getElementById('btnToggleFocusSettings'); if (bTogF) bTogF.onclick = () => { closeModal(); toggleFocusMode(); };
 
   document.getElementById('btnCancelSettings').onclick = closeModal;
   document.getElementById('btnSaveSettings').onclick = () => {
+    const bw = document.getElementById('blockedWordsInput');
+    if (bw) s.blockedWords = bw.value.split('\n').map(l => l.trim()).filter(Boolean);
     const fb = document.getElementById('focusBlocklistInput');
     if (fb) s.focusBlocklist = fb.value.split('\n').map(l => l.trim()).filter(Boolean);
-    saveState(); closeModal(); render(); toast('Ajustes guardados', 'success');
+    s.updatedAt = Date.now();
+    saveState(); closeModal(); renderApp(); toast('Ajustes guardados y sincronizados', 'success');
   };
 
   document.getElementById('btnExportAll').onclick = () => {
@@ -1262,19 +1558,36 @@ function openSettingsModal() {
     try {
       const data = JSON.parse(await f.text());
       if (!data.notebooks) throw new Error('Formato inválido');
-      if (!confirm('Esto reemplazará todos tus datos. ¿Continuar?')) return;
-      state = { ...defaultState(), ...data, settings: { ...defaultState().settings, ...(data.settings || {}) } };
-      if (!MODELS.some(m => m.id === state.settings.modelId)) state.settings.modelId = DEFAULT_MODEL_ID;
-      if (!Array.isArray(state.settings.focusBlocklist)) state.settings.focusBlocklist = DEFAULT_BLOCKLIST.slice();
-      saveState(); closeModal(); render(); toast('Datos importados', 'success');
+      if (!confirm('Esto reemplazará todos tus datos (y los subirá a Firebase). ¿Continuar?')) return;
+      state = { ...defaultState(), ...data, settings: normalizeSettings({ ...defaultState().settings, ...(data.settings || {}) }), ui: { ...defaultState().ui, ...(data.ui || {}) } };
+      state.notebooks = (Array.isArray(data.notebooks) ? data.notebooks : []).map(ensureNotebook);
+      state.settings.updatedAt = Date.now();
+      Object.keys(lastPushed).forEach(k => delete lastPushed[k]);
+      lastPushedSettings = null;
+      saveState(); closeModal(); renderApp(); toast('Datos importados y subidos a la nube', 'success');
     } catch (err) { toast('Error: ' + err.message, 'error'); }
   };
-  document.getElementById('btnResetAll').onclick = () => {
-    if (!confirm('¿Borrar TODOS los datos?')) return;
-    if (!confirm('¿Estás seguro?')) return;
-    localStorage.removeItem(STORAGE_KEY);
-    state = defaultState(); state.settings.onboarded = true;
-    saveState(); closeModal(); render(); toast('Datos borrados', 'info');
+  document.getElementById('btnResetAll').onclick = async () => {
+    if (!confirm('¿Borrar TODOS los datos (este navegador y Firebase)?')) return;
+    if (!confirm('¿Seguro? Se eliminarán todos tus cuadernos también de la nube.')) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    state = defaultState();
+    Object.keys(lastPushed).forEach(k => delete lastPushed[k]);
+    lastPushedSettings = null;
+    if (cloudRefs) {
+      try {
+        const snap = await getDocs(cloudRefs.nbCol);
+        let batch = writeBatch(db); let n = 0;
+        for (const d of snap.docs) {
+          batch.delete(d.ref);
+          if (++n === 400) { await batch.commit(); batch = writeBatch(db); n = 0; }
+        }
+        if (n > 0) await batch.commit();
+        await setDoc(cloudRefs.userRef, { settings: JSON.parse(JSON.stringify(state.settings)), updatedAt: Date.now() }, { merge: true });
+        lastPushedSettings = JSON.stringify(state.settings);
+      } catch (err) { toast('No se pudo limpiar la nube: ' + ((err && err.code) || err.message), 'error', 7000); }
+    }
+    saveState(); closeModal(); renderApp(); toast('Datos borrados', 'info');
   };
 }
 
@@ -1283,8 +1596,60 @@ window.openSettingsModal = openSettingsModal;
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); const s = document.getElementById('searchNotebooks'); if (s) s.focus(); }
 });
-render();
-setTimeout(showLoginPopupIfNeeded, 1200);
+
+// Completar el login por redirección si el popup fue bloqueado
+getRedirectResult(auth).catch(() => {});
+
+// Guardar cambios pendientes en la nube al salir de la página
+window.addEventListener('beforeunload', () => { if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; flushCloud(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && flushTimer) { clearTimeout(flushTimer); flushTimer = null; flushCloud(); }
+});
+
+// Estado de la sesión gestionado por Firebase Auth
+onAuthStateChanged(auth, user => {
+  window.__booted = true;
+  if (user) {
+    googleUser = {
+      uid: user.uid, sub: user.uid,
+      name: user.displayName || user.email || 'Usuario',
+      email: user.email || '',
+      picture: user.photoURL || '',
+    };
+    renderSyncing();
+    loadCloud()
+      .then(() => {
+        renderApp();
+        if (!welcomeShown) { welcomeShown = true; toast('Sincronizado con Firebase · ' + googleUser.email, 'success'); }
+      })
+      .catch(err => {
+        console.warn('Error cargando datos de la nube', err);
+        renderApp();
+        toast('Firebase: ' + ((err && err.code) || err.message || 'error de conexión'), 'error', 9000);
+      });
+  } else {
+    googleUser = null;
+    unsubscribeCloud();
+    cloudRefs = null;
+    Object.keys(lastPushed).forEach(k => delete lastPushed[k]);
+    lastPushedSettings = null;
+    setCloudStatus('off');
+    renderGate();
+  }
+});
+
+// Si Firebase no carga (sin conexión), avisa en lugar de quedarse cargando
+setTimeout(() => {
+  if (!window.__booted) {
+    const el = document.getElementById('app');
+    if (el && el.querySelector('.spinner')) {
+      el.innerHTML = '<div class="gate-screen"><div class="gate-card"><div class="gate-logo">AI</div>' +
+        '<h1 class="gate-title">No se pudo cargar Firebase</h1>' +
+        '<p class="gate-desc">Comprueba tu conexión a internet (son necesarios gstatic.com y firebaseio.com) y recarga la página.</p>' +
+        '<button class="btn btn-primary" onclick="location.reload()">Recargar</button></div></div>';
+    }
+  }
+}, 15000);
 </script>
 </body>
 </html>
