@@ -1,1 +1,1290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Studio Notebook</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236366f1'/%3E%3Ctext x='50' y='68' font-size='48' text-anchor='middle' fill='white' font-family='system-ui' font-weight='700'%3EAI%3C/text%3E%3C/svg%3E">
+<script src="https://js.puter.com/v2/"></script>
+<style>
+  :root {
+    --bg:#0a0b0d; --bg-elev:#131418; --bg-elev2:#1a1c21; --bg-elev3:#22252c;
+    --border:#262930; --border-strong:#33373f;
+    --text:#e8e9ec; --text-dim:#b0b4bd; --muted:#8a8f9a;
+    --accent:#6366f1; --accent-hover:#5254e0; --accent-soft:rgba(99,102,241,.12);
+    --success:#10b981; --danger:#ef4444; --warning:#f59e0b;
+    --radius:10px; --radius-sm:7px; --radius-lg:14px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  }
+  [data-theme="light"] {
+    --bg:#fafafb; --bg-elev:#ffffff; --bg-elev2:#f4f5f7; --bg-elev3:#eceef2;
+    --border:#e5e7eb; --border-strong:#d1d5db;
+    --text:#111318; --text-dim:#374151; --muted:#6b7280;
+    --accent-soft:rgba(99,102,241,.08);
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; height:100%; }
+  body { font-family:var(--font); background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; overflow:hidden; font-size:14px; line-height:1.5; }
+  button { font-family:inherit; cursor:pointer; }
+  input, textarea, select { font-family:inherit; font-size:14px; }
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:5px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--border-strong); }
+  svg { flex-shrink:0; }
 
+  .app { display:grid; grid-template-columns:270px 1fr; height:100vh; }
+  .sidebar { background:var(--bg-elev); border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; }
+  .sidebar-top { padding:14px; border-bottom:1px solid var(--border); }
+  .logo { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .logo-mark { width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,var(--accent) 0%,#8b5cf6 100%); display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:800; letter-spacing:-.5px; }
+  .logo-text { font-size:13px; font-weight:600; letter-spacing:-.2px; }
+  .logo-sub { font-size:10px; color:var(--muted); font-weight:500; }
+  .badge-mode { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:6px; background:var(--accent-soft); color:var(--accent); font-size:10.5px; font-weight:600; margin-bottom:10px; }
+  .badge-mode::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--success); box-shadow:0 0 0 2px rgba(16,185,129,.25); }
+
+  .auth-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--bg-elev2); border-radius:var(--radius-sm); margin-bottom:10px; font-size:11.5px; }
+  .auth-user { display:flex; align-items:center; gap:7px; min-width:0; flex:1; }
+  .auth-avatar { width:22px; height:22px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; color:#fff; font-size:10px; font-weight:700; flex-shrink:0; }
+  .auth-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-dim); }
+
+  .search-box { position:relative; margin-bottom:8px; }
+  .search-box svg { position:absolute; left:9px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+  .search-input { width:100%; padding:8px 10px 8px 30px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-elev2); color:var(--text); font-size:12.5px; outline:none; transition:all .15s; }
+  .search-input:focus { border-color:var(--accent); background:var(--bg-elev); }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-elev2); color:var(--text); font-size:12.5px; font-weight:500; transition:all .12s ease; text-decoration:none; white-space:nowrap; }
+  .btn:hover { background:var(--bg-elev3); border-color:var(--border-strong); }
+  .btn:active { transform:translateY(1px); }
+  .btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn-primary:hover { background:var(--accent-hover); border-color:var(--accent-hover); }
+  .btn-ghost { background:transparent; border-color:transparent; color:var(--text-dim); }
+  .btn-ghost:hover { background:var(--bg-elev2); color:var(--text); }
+  .btn-danger { color:var(--danger); }
+  .btn-danger:hover { background:rgba(239,68,68,.08); border-color:rgba(239,68,68,.25); }
+  .btn-block { width:100%; }
+  .btn-sm { padding:5px 9px; font-size:11.5px; border-radius:6px; }
+  .btn-icon { padding:6px; width:30px; height:30px; }
+  .btn-icon svg { width:16px; height:16px; }
+  .btn-focus-active { background:rgba(245,158,11,.15) !important; color:var(--warning) !important; border-color:rgba(245,158,11,.35) !important; }
+
+  .focus-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; background:rgba(245,158,11,.15); color:var(--warning); border-radius:6px; font-size:11px; font-weight:700; letter-spacing:.3px; flex-shrink:0; }
+
+  .notebooks-list { flex:1; overflow-y:auto; padding:8px; }
+  .notebook-item { padding:9px 11px; border-radius:var(--radius-sm); cursor:pointer; margin-bottom:2px; border:1px solid transparent; transition:all .12s; }
+  .notebook-item:hover { background:var(--bg-elev2); }
+  .notebook-item.active { background:var(--accent-soft); border-color:rgba(99,102,241,.3); }
+  .notebook-item .title { font-size:12.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:flex; align-items:center; gap:6px; }
+  .notebook-item .meta { font-size:10.5px; color:var(--muted); margin-top:3px; }
+  .empty-list { text-align:center; padding:40px 20px; font-size:12px; color:var(--muted); }
+  .sidebar-bottom { padding:8px; border-top:1px solid var(--border); display:flex; gap:4px; }
+
+  .main { display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+  .topbar { padding:12px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; background:var(--bg-elev); flex-shrink:0; min-height:56px; }
+  .notebook-title { font-size:15px; font-weight:600; flex:1; min-width:0; }
+  .notebook-title input { background:transparent; border:1px solid transparent; color:var(--text); font-size:15px; font-weight:600; width:100%; outline:none; padding:5px 8px; border-radius:6px; transition:all .15s; }
+  .notebook-title input:hover { border-color:var(--border); }
+  .notebook-title input:focus { background:var(--bg-elev2); border-color:var(--accent); }
+  .menu-toggle { display:none; }
+
+  .tabs { display:flex; gap:2px; padding:0 14px; border-bottom:1px solid var(--border); background:var(--bg-elev); flex-shrink:0; overflow-x:auto; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { padding:11px 12px; font-size:12.5px; font-weight:500; color:var(--muted); cursor:pointer; border:none; background:transparent; border-bottom:2px solid transparent; white-space:nowrap; transition:all .12s; display:flex; align-items:center; gap:6px; }
+  .tab:hover { color:var(--text); }
+  .tab.active { color:var(--text); border-bottom-color:var(--accent); }
+  .tab svg { width:14px; height:14px; opacity:.75; }
+  .tab.active svg { opacity:1; color:var(--accent); }
+
+  .content { flex:1; overflow-y:auto; padding:22px; }
+  .content-inner { max-width:920px; margin:0 auto; }
+  .content-full { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+  .empty-state { text-align:center; padding:70px 20px 60px; color:var(--muted); }
+  .empty-icon { width:56px; height:56px; margin:0 auto 16px; border-radius:14px; background:var(--bg-elev2); display:flex; align-items:center; justify-content:center; color:var(--muted); }
+  .empty-state h2 { color:var(--text); font-size:17px; font-weight:600; margin:0 0 6px; }
+  .empty-state p { font-size:13.5px; max-width:440px; margin:0 auto 20px; line-height:1.65; }
+
+  .source-card { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius); padding:11px 13px; margin-bottom:6px; display:flex; align-items:center; gap:11px; transition:all .12s; }
+  .source-card:hover { border-color:var(--border-strong); }
+  .source-card input[type="checkbox"] { accent-color:var(--accent); width:15px; height:15px; cursor:pointer; flex-shrink:0; }
+  .source-icon { width:34px; height:34px; border-radius:7px; background:var(--bg-elev2); display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:800; color:var(--accent); letter-spacing:-.3px; flex-shrink:0; border:1px solid var(--border); }
+  .source-info { flex:1; min-width:0; }
+  .source-name { font-weight:500; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .source-meta { font-size:11px; color:var(--muted); margin-top:1px; }
+
+  .chat-container { display:flex; flex-direction:column; height:100%; }
+  .chat-messages { flex:1; overflow-y:auto; padding:22px 20px; display:flex; flex-direction:column; gap:18px; }
+  .msg { max-width:820px; width:100%; margin:0 auto; display:flex; gap:11px; }
+  .msg-avatar { width:28px; height:28px; border-radius:7px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+  .msg.user .msg-avatar { background:var(--bg-elev3); color:var(--text-dim); border:1px solid var(--border); }
+  .msg.assistant .msg-avatar { background:linear-gradient(135deg,var(--accent),#8b5cf6); color:#fff; }
+  .msg-body { flex:1; min-width:0; padding-top:2px; }
+  .msg-role { font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; margin-bottom:5px; letter-spacing:.6px; }
+  .msg-content { line-height:1.7; font-size:13.5px; white-space:pre-wrap; word-wrap:break-word; color:var(--text); }
+  .msg-refs { margin-top:10px; font-size:11.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+  .source-tag { display:inline-block; padding:2px 7px; border-radius:5px; background:var(--bg-elev2); color:var(--text-dim); font-size:10.5px; font-weight:500; border:1px solid var(--border); }
+
+  .chat-input-area { border-top:1px solid var(--border); padding:12px 20px; background:var(--bg-elev); flex-shrink:0; }
+  .chat-input-wrap { max-width:820px; margin:0 auto; display:flex; flex-direction:column; gap:8px; background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--radius); padding:10px 10px 6px 12px; transition:border-color .15s; }
+  .chat-input-wrap:focus-within { border-color:var(--accent); }
+  .chat-input-row { display:flex; gap:8px; align-items:flex-end; }
+  .chat-input-row textarea { flex:1; background:transparent; border:none; color:var(--text); resize:none; outline:none; font-size:13.5px; min-height:24px; max-height:160px; padding:6px 0; line-height:1.5; }
+  .chat-input-row .btn-send { padding:7px; width:32px; height:32px; border-radius:7px; background:var(--accent); border:none; color:#fff; display:flex; align-items:center; justify-content:center; transition:background .12s; }
+  .chat-input-row .btn-send:hover { background:var(--accent-hover); }
+  .chat-input-row .btn-send:disabled { opacity:.4; cursor:not-allowed; }
+  .chat-toolbar { display:flex; align-items:center; gap:8px; padding-top:6px; border-top:1px solid var(--border); flex-wrap:wrap; font-size:11.5px; }
+  .chat-toolbar svg { color:var(--muted); }
+  .chat-toolbar-label { font-size:10.5px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+  .model-select { background:var(--bg-elev3); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 8px; font-size:11.5px; outline:none; cursor:pointer; flex:1; min-width:0; max-width:280px; }
+  .model-select:focus { border-color:var(--accent); }
+  .model-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:4px; font-size:9.5px; font-weight:800; letter-spacing:.3px; text-transform:uppercase; }
+  .model-badge.free { background:rgba(16,185,129,.15); color:var(--success); }
+  .model-badge.login { background:rgba(245,158,11,.15); color:var(--warning); }
+
+  .tools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px; }
+  .tool-card { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius); padding:13px; cursor:pointer; transition:all .12s; display:flex; flex-direction:column; }
+  .tool-card:hover { border-color:var(--accent); background:var(--bg-elev2); }
+  .tool-icon-wrap { width:32px; height:32px; border-radius:8px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .tool-name { font-weight:600; font-size:12.5px; margin-bottom:3px; }
+  .tool-desc { font-size:11.5px; color:var(--muted); line-height:1.45; }
+
+  .doc-card { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius); padding:13px; margin-bottom:7px; }
+  .doc-card-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:6px; }
+  .doc-card-title { font-weight:600; font-size:13px; }
+  .doc-card-meta { font-size:11px; color:var(--muted); margin-top:2px; }
+  .doc-card-preview { font-size:12.5px; color:var(--muted); line-height:1.55; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+  .activity-row { padding:11px 0; border-bottom:1px solid var(--border); font-size:12.5px; display:flex; align-items:center; gap:10px; }
+  .activity-row:last-child { border-bottom:none; }
+  .activity-type { font-size:10px; font-weight:700; text-transform:uppercase; color:var(--accent); background:var(--accent-soft); padding:2px 6px; border-radius:4px; letter-spacing:.4px; flex-shrink:0; }
+  .activity-desc { flex:1; color:var(--text-dim); }
+  .activity-time { color:var(--muted); font-size:11px; flex-shrink:0; }
+
+  .section-title { font-size:14px; font-weight:600; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .section-sub { font-size:12.5px; color:var(--muted); margin:0 0 16px; line-height:1.6; }
+
+  .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px; animation:fadeIn .15s; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .modal { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-lg); max-width:600px; width:100%; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,.5); animation:modalIn .18s; }
+  @keyframes modalIn { from { transform:scale(.96); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .modal.wide { max-width:900px; }
+  .modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .modal-title { font-weight:600; font-size:14.5px; }
+  .modal-body { padding:20px; overflow-y:auto; flex:1; }
+  .modal-footer { padding:12px 20px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap; }
+  .modal textarea { width:100%; min-height:300px; background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); padding:12px; font-size:12.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; line-height:1.6; resize:vertical; outline:none; }
+  .modal textarea:focus { border-color:var(--accent); }
+
+  .form-group { margin-bottom:16px; }
+  .form-label { display:block; font-size:12.5px; font-weight:600; margin-bottom:6px; color:var(--text); }
+  .form-hint { font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.5; }
+  .form-input { width:100%; padding:9px 11px; background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); font-size:13px; outline:none; transition:border-color .15s; }
+  .form-input:focus { border-color:var(--accent); background:var(--bg-elev); }
+
+  .toast { position:fixed; bottom:20px; right:20px; background:var(--bg-elev3); border:1px solid var(--border-strong); border-radius:var(--radius); padding:11px 15px; font-size:12.5px; box-shadow:0 12px 40px rgba(0,0,0,.4); max-width:380px; z-index:200; animation:slideIn .2s; display:flex; align-items:flex-start; gap:9px; }
+  .toast::before { content:''; width:3px; align-self:stretch; border-radius:2px; flex-shrink:0; margin:-3px 0 -3px -15px; }
+  .toast.success::before { background:var(--success); }
+  .toast.error::before { background:var(--danger); }
+  .toast.info::before { background:var(--accent); }
+  @keyframes slideIn { from { transform:translateX(100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+  .spinner { width:14px; height:14px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; display:inline-block; vertical-align:middle; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loading-overlay { display:flex; align-items:center; gap:10px; padding:28px; justify-content:center; color:var(--muted); font-size:13px; }
+
+  .hidden { display:none !important; }
+  #sidebarBackdrop { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:40; }
+
+  @media (max-width:900px) {
+    .app { grid-template-columns:1fr; }
+    .sidebar { position:fixed; left:0; top:0; bottom:0; width:280px; z-index:50; transform:translateX(-100%); transition:transform .2s ease; box-shadow:0 0 40px rgba(0,0,0,.4); }
+    .sidebar.open { transform:translateX(0); }
+    .menu-toggle { display:inline-flex; }
+  }
+  @media (max-width:600px) {
+    .content { padding:14px; }
+    .topbar { padding:10px 14px; }
+    .tabs { padding:0 8px; }
+    .chat-input-area { padding:8px 12px; }
+    .chat-messages { padding:16px 12px; }
+    .modal { border-radius:10px; }
+    .model-select { max-width:none; }
+  }
+</style>
+</head>
+<body>
+<div id="app"><div class="loading-overlay" style="height:100vh"><span class="spinner"></span> Cargando AI Studio Notebook...</div></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<noscript><div style="padding:20px;color:#ef4444;font-family:sans-serif">Activa JavaScript para usar AI Studio Notebook.</div></noscript>
+
+<script>
+window.addEventListener('error', function(e) {
+  var el = document.getElementById('app');
+  if (el && el.querySelector('.spinner')) {
+    el.innerHTML = '<div style="padding:40px;font-family:monospace;color:var(--text)"><h2 style="color:#ef4444;margin-bottom:12px">Error de arranque</h2><pre style="background:var(--bg-elev2);padding:16px;border-radius:8px;white-space:pre-wrap;overflow:auto;font-size:12px">' + (e.message || e) + '\n\n' + (e.filename || '') + ':' + (e.lineno || '') + '</pre><p style="color:var(--muted);margin-top:12px">Abre la consola (F12) para más detalles.</p></div>';
+  }
+});
+
+// ============ ICONS ============
+const ICONS = {
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  'eye-off': '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+  activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  menu: '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>',
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  sparkle: '<path d="m12 3 2.09 4.26L18.5 9l-4.41 1.74L12 15l-2.09-4.26L5.5 9l4.41-1.74z"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  alert: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  unlock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  slide: '<rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="22" x2="16" y2="22"/><line x1="12" y1="18" x2="12" y2="22"/>',
+  mic: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>',
+  chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  scale: '<path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1zM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+};
+function icon(name, size) {
+  size = size || 16;
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>';
+}
+
+// ============ UTILS ============
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const escapeHtml = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = ts => new Date(ts).toLocaleString('es-ES', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+function toast(msg, type, duration) {
+  type = type || 'info'; duration = duration || 3500;
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = icon(type === 'error' ? 'alert' : (type === 'success' ? 'check' : 'sparkle'), 16) + '<span style="flex:1">' + escapeHtml(msg) + '</span>';
+  document.getElementById('toast-root').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, duration);
+}
+
+// ============ MODELOS ============
+// Modelo por defecto: Claude Haiku (via Puter, requiere login)
+// Fallback sin login: KeylessAI (gratis, sin clave)
+const MODELS = [
+  { id: 'haiku', name: 'Claude Haiku 5.5', provider: 'puter', puterModel: 'claude-haiku-5-5', desc: 'Anthropic · Rápido y potente', free: false, tag: 'HAIKU' },
+  { id: 'free-keyless', name: 'KeylessAI (GPT-4o)', provider: 'keyless', desc: 'Gratis · Sin login ni clave', free: true, tag: 'FREE' },
+  { id: 'free-llama', name: 'Llama 3.3 70B', provider: 'ovh', ovhModel: 'Meta-Llama-3_3-70B-Instruct', desc: 'Gratis · Sin login', free: true, tag: 'FREE' },
+];
+const DEFAULT_MODEL_ID = 'haiku';
+
+// Lista por defecto de webs de juegos / distracción
+const DEFAULT_BLOCKLIST = [
+  'roblox.com','miniclip.com','friv.com','poki.com','poki.co','y8.com',
+  'coolmathgames.com','pogo.com','kongregate.com','newgrounds.com',
+  'crazygames.com','addictinggames.com','silvergames.com','armorgames.com',
+  'itch.io','y8.es','juegos.com','juegos.fr','juegos.com.mx','juegosjuegos.com',
+  'twitch.tv','tiktok.com','instagram.com','facebook.com','twitter.com','x.com',
+  'youtube.com','netflix.com','primevideo.com','disneyplus.com','hulu.com',
+];
+
+// ============ STATE ============
+const STORAGE_KEY = 'ai-studio-notebook-v10';
+
+function defaultState() {
+  return {
+    notebooks: [], activeNotebookId: null,
+    settings: {
+      modelId: DEFAULT_MODEL_ID,
+      theme: 'dark', onboarded: false,
+      focusMode: false,
+      focusBlocklist: DEFAULT_BLOCKLIST.slice(),
+    },
+    ui: { tab: 'chat', search: '' }
+  };
+}
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const p = JSON.parse(raw);
+    const merged = { ...defaultState(), ...p, settings: { ...defaultState().settings, ...(p.settings || {}) }, ui: { ...defaultState().ui, ...(p.ui || {}) } };
+    if (!MODELS.some(m => m.id === merged.settings.modelId)) merged.settings.modelId = DEFAULT_MODEL_ID;
+    if (!Array.isArray(merged.settings.focusBlocklist)) merged.settings.focusBlocklist = DEFAULT_BLOCKLIST.slice();
+    return merged;
+  } catch { return defaultState(); }
+}
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error('save failed', e); } }
+const getActiveNotebook = () => state.notebooks.find(n => n.id === state.activeNotebookId) || null;
+const getModelDef = () => MODELS.find(m => m.id === state.settings.modelId) || MODELS[0];
+function addActivity(nb, type, description) {
+  nb.activity = nb.activity || [];
+  nb.activity.unshift({ id: uid(), type, description, at: Date.now() });
+  nb.activity = nb.activity.slice(0, 200);
+}
+function newNotebook(title) {
+  return { id: uid(), title: title || 'Nuevo cuaderno', description: '', createdAt: Date.now(), updatedAt: Date.now(), sources: [], messages: [], documents: [], activity: [], tags: [], favorite: false };
+}
+
+// ============ FOCUS MODE ============
+function isFocusModeActive() { return state.settings.focusMode === true; }
+function isUrlBlocked(url) {
+  const blocked = state.settings.focusBlocklist || [];
+  if (!blocked.length) return false;
+  const lower = String(url || '').toLowerCase();
+  return blocked.some(d => d && lower.indexOf(String(d).toLowerCase()) >= 0);
+}
+function getBlockedDomain(url) {
+  const blocked = state.settings.focusBlocklist || [];
+  const lower = String(url || '').toLowerCase();
+  return blocked.find(d => d && lower.indexOf(String(d).toLowerCase()) >= 0) || url;
+}
+function toggleFocusMode() {
+  state.settings.focusMode = !state.settings.focusMode;
+  if (state.settings.focusMode && state.ui.tab === 'activity') state.ui.tab = 'chat';
+  saveState(); render();
+  if (state.settings.focusMode) toast('Modo focus activado. URLs de juegos/distracción bloqueadas.', 'success', 4000);
+  else toast('Modo focus desactivado.', 'info', 2500);
+}
+
+// ============ PUTER AUTH ============
+function isPuterSignedIn() {
+  try { return typeof puter !== 'undefined' && puter.auth && puter.auth.isSignedIn(); } catch { return false; }
+}
+async function puterSignIn() {
+  if (typeof puter === 'undefined' || !puter.auth) { toast('Puter.js no está disponible. Recarga la página.', 'error'); return; }
+  
+  // Detectar si la página se sirve desde file://
+  if (location.protocol === 'file:') {
+    toast('El inicio de sesión requiere servir la página desde un servidor (http://localhost o GitHub Pages). No funciona abriendo el archivo directamente.', 'error', 8000);
+    return;
+  }
+  
+  try {
+    await puter.auth.signIn();
+    toast('Sesión iniciada con Puter', 'success');
+    render();
+  } catch (e) {
+    const msg = (e && (e.message || e.msg)) || String(e);
+    const code = (e && e.code) || '';
+    if (code === 'unsupported_origin' || msg.indexOf('origin') >= 0) {
+      toast('Error de origen: sirve la página desde http://localhost o un dominio real (no file://). Usa "python -m http.server" o publica en GitHub Pages.', 'error', 9000);
+    } else {
+      toast('Error al iniciar sesión: ' + msg, 'error', 6000);
+    }
+  }
+}
+async function puterSignOut() { try { await puter.auth.signOut(); } catch {} toast('Sesión cerrada', 'info'); render(); }
+async function getPuterUser() { try { if (isPuterSignedIn()) return await puter.auth.getUser(); } catch {} return null; }
+
+// ============ AI ============
+async function callAI(prompt, opts) {
+  opts = opts || {};
+  const model = getModelDef();
+
+  // Modelo Haiku (Puter, requiere login)
+  if (model.provider === 'puter') {
+    if (!isPuterSignedIn()) throw new Error('NEED_LOGIN');
+    const fullPrompt = (opts.system ? opts.system + '\n\n---\n\n' : '') + prompt;
+    try {
+      const response = await puter.ai.chat(fullPrompt, { model: model.puterModel });
+      if (typeof response === 'string') return response;
+      if (response && response.message && response.message.content) {
+        if (Array.isArray(response.message.content)) return response.message.content.map(c => c.text || '').join('');
+        return String(response.message.content);
+      }
+      if (response && response.text) return response.text;
+      return JSON.stringify(response);
+    } catch (e) {
+      const msg = (e && e.message) || String(e);
+      if (msg.indexOf('usage-limited') >= 0 || msg.indexOf('insufficient_funds') >= 0) throw new Error('Límite diario de Puter alcanzado. Espera 24h o usa un modelo gratuito.');
+      throw new Error('Puter (' + model.name + '): ' + msg);
+    }
+  }
+
+  // KeylessAI (gratis, sin login, sin clave)
+  if (model.provider === 'keyless') {
+    const messages = [];
+    if (opts.system) messages.push({ role: 'system', content: opts.system });
+    (opts.history || []).forEach(m => messages.push({ role: m.role, content: m.content }));
+    messages.push({ role: 'user', content: prompt });
+
+    const res = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'gpt-4o', messages, max_tokens: opts.maxTokens || 4096 })
+    });
+    if (!res.ok) throw new Error('KeylessAI HTTP ' + res.status + ': ' + (await res.text()).slice(0, 300));
+    const data = await res.json();
+    const c = data.choices && data.choices[0] && data.choices[0].message;
+    if (!c || !c.content) throw new Error('KeylessAI: respuesta vacía');
+    return c.content;
+  }
+
+  // Llama (OVHcloud, gratis, sin login)
+  if (model.provider === 'ovh') {
+    const messages = [];
+    if (opts.system) messages.push({ role: 'system', content: opts.system });
+    (opts.history || []).forEach(m => messages.push({ role: m.role, content: m.content }));
+    messages.push({ role: 'user', content: prompt });
+
+    try {
+      const res = await fetch('https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: model.ovhModel, messages, max_tokens: opts.maxTokens || 4096 })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const c = data.choices && data.choices[0] && data.choices[0].message;
+        if (c && c.content) return c.content;
+      }
+    } catch (e) { console.warn('OVHcloud falló', e); }
+
+    // Fallback a KeylessAI
+    const res = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'gpt-4o', messages, max_tokens: opts.maxTokens || 4096 })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const c = data.choices && data.choices[0] && data.choices[0].message;
+      if (c && c.content) return c.content;
+    }
+    throw new Error('Servicios gratuitos no disponibles temporalmente.');
+  }
+
+  throw new Error('Proveedor no soportado');
+}
+
+// ============ LOGIN POPUP ============
+function showLoginPopupIfNeeded() {
+  try {
+    if (!state.settings.onboarded) return;
+    if (isPuterSignedIn()) return;
+    if (sessionStorage.getItem('loginPromptDismissed') === '1') return;
+    if (document.getElementById('modal-root').children.length > 0) return;
+    openModal('Desbloquea Claude Haiku',
+      '<div style="text-align:center;padding:8px 0 16px">' +
+        '<div class="empty-icon" style="margin:0 auto 16px;color:var(--accent);background:var(--accent-soft)">' + icon('sparkle', 24) + '</div>' +
+        '<h3 style="margin:0 0 10px;font-size:17px;font-weight:600">Claude Haiku 5.5</h3>' +
+        '<p style="color:var(--muted);font-size:13px;line-height:1.65;max-width:420px;margin:0 auto 10px">Inicia sesión con tu cuenta gratuita para usar Claude Haiku. Si prefieres no hacerlo, puedes seguir usando KeylessAI (GPT-4o) sin login.</p>' +
+        '<p style="color:var(--text-dim);font-size:12px;margin:0 auto">El login requiere que la página se sirva desde http://localhost o un dominio real. No funciona con file://.</p>' +
+      '</div>',
+      '<button class="btn" id="btnSkipLoginPopup">Seguir sin login (KeylessAI)</button>' +
+      '<button class="btn btn-primary" id="btnDoLoginPopup">' + icon('login', 13) + ' Iniciar sesión</button>');
+    document.getElementById('btnSkipLoginPopup').onclick = () => {
+      try { sessionStorage.setItem('loginPromptDismissed', '1'); } catch {}
+      state.settings.modelId = 'free-keyless';
+      saveState(); closeModal(); render();
+    };
+    document.getElementById('btnDoLoginPopup').onclick = async () => {
+      try { sessionStorage.setItem('loginPromptDismissed', '1'); } catch {}
+      closeModal();
+      await puterSignIn();
+    };
+  } catch (e) { console.warn(e); }
+}
+
+// ============ RENDER ============
+function render() {
+  document.documentElement.setAttribute('data-theme', state.settings.theme);
+  if (!state.settings.onboarded) { renderOnboarding(); return; }
+  const nb = getActiveNotebook();
+  let tab = state.ui.tab || 'chat';
+  if (isFocusModeActive() && tab === 'activity') tab = 'chat';
+  document.getElementById('app').innerHTML =
+    '<div class="app">' + renderSidebar() +
+      '<div class="main">' + renderTopbar(nb) + (nb ? renderTabs(tab) : '') + (nb ? renderContent(nb, tab) : renderNoNotebook()) + '</div>' +
+    '</div>';
+  bindEvents();
+}
+
+function renderSidebar() {
+  const q = (state.ui.search || '').toLowerCase();
+  const filtered = q ? state.notebooks.filter(n => n.title.toLowerCase().indexOf(q) >= 0 || (n.description || '').toLowerCase().indexOf(q) >= 0) : state.notebooks;
+  const signed = isPuterSignedIn();
+  const focus = isFocusModeActive();
+  let html = '<aside class="sidebar" id="sidebar">';
+  html += '<div class="sidebar-top">';
+  html += '<div class="logo"><div class="logo-mark">AI</div><div><div class="logo-text">Studio Notebook</div><div class="logo-sub">Estudio de investigación</div></div></div>';
+  html += '<div class="badge-mode">' + (focus ? 'Modo focus activo' : 'Chat gratis sin login') + '</div>';
+
+  html += '<div class="auth-bar">';
+  if (signed) {
+    html += '<div class="auth-user"><div class="auth-avatar" id="authAvatar">P</div><div class="auth-name" id="authName">Conectado</div></div>';
+    html += '<button class="btn btn-sm btn-ghost" id="btnSignOut">' + icon('logout', 11) + ' Salir</button>';
+  } else {
+    html += '<div class="auth-user"><div class="auth-avatar" style="background:var(--muted)">?</div><div class="auth-name">Modo invitado</div></div>';
+    html += '<button class="btn btn-sm btn-primary" id="btnSignIn">' + icon('login', 11) + ' Login</button>';
+  }
+  html += '</div>';
+
+  html += '<div class="search-box">' + icon('search', 14) + '<input class="search-input" id="searchNotebooks" placeholder="Buscar cuadernos..." value="' + escapeHtml(state.ui.search || '') + '"></div>';
+  html += '<button class="btn btn-primary btn-block" id="btnNewNotebook" style="margin-top:2px">' + icon('plus', 14) + ' Nuevo cuaderno</button>';
+  html += '</div>';
+  html += '<div class="notebooks-list">';
+  if (filtered.length === 0) {
+    html += '<div class="empty-list">' + (q ? 'Sin resultados' : 'No hay cuadernos todavía') + '</div>';
+  } else {
+    filtered.forEach(n => {
+      html += '<div class="notebook-item ' + (n.id === state.activeNotebookId ? 'active' : '') + '" data-nb-id="' + n.id + '">';
+      html += '<div class="title">' + (n.favorite ? icon('star', 12) : '') + escapeHtml(n.title) + '</div>';
+      html += '<div class="meta">' + n.sources.length + ' fuentes · ' + n.documents.length + ' docs</div>';
+      html += '</div>';
+    });
+  }
+  html += '</div>';
+  html += '<div class="sidebar-bottom">';
+  html += '<button class="btn btn-ghost btn-sm ' + (focus ? 'btn-focus-active' : '') + '" id="btnFocus" title="' + (focus ? 'Desactivar modo focus' : 'Activar modo focus') + '">' + icon(focus ? 'eye-off' : 'shield', 14) + '</button>';
+  html += '<button class="btn btn-ghost btn-sm" id="btnSettings" style="flex:1">' + icon('settings', 14) + ' Ajustes</button>';
+  html += '<button class="btn btn-ghost btn-sm" id="btnTheme" title="Cambiar tema">' + icon(state.settings.theme === 'dark' ? 'sun' : 'moon', 14) + '</button>';
+  html += '</div></aside>';
+  return html;
+}
+
+function renderTopbar(nb) {
+  let html = '<div class="topbar"><button class="btn btn-icon btn-ghost menu-toggle" id="btnMenu">' + icon('menu', 16) + '</button>';
+  if (nb) {
+    html += '<div class="notebook-title"><input id="nbTitleInput" value="' + escapeHtml(nb.title) + '"></div>';
+    if (isFocusModeActive()) html += '<span class="focus-badge">' + icon('eye-off', 12) + ' FOCUS</span>';
+    html += '<button class="btn btn-icon btn-ghost" id="btnDupNb" title="Duplicar">' + icon('copy', 15) + '</button>';
+    html += '<button class="btn btn-icon btn-ghost btn-danger" id="btnDelNb" title="Eliminar">' + icon('trash', 15) + '</button>';
+  } else {
+    html += '<div class="notebook-title" style="color:var(--muted)">AI Studio Notebook</div>';
+    if (isFocusModeActive()) html += '<span class="focus-badge">' + icon('eye-off', 12) + ' FOCUS</span>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderTabs(tab) {
+  const t = (id, iconName, label) => '<button class="tab ' + (tab === id ? 'active' : '') + '" data-tab="' + id + '">' + icon(iconName, 14) + ' ' + label + '</button>';
+  let html = '<div class="tabs">' + t('chat', 'chat', 'Chat') + t('sources', 'book', 'Fuentes') + t('studio', 'wrench', 'Studio') + t('docs', 'file', 'Documentos');
+  if (!isFocusModeActive()) html += t('activity', 'activity', 'Actividad');
+  html += '</div>';
+  return html;
+}
+
+function renderContent(nb, tab) {
+  if (tab === 'sources') return '<div class="content"><div class="content-inner">' + renderSources(nb) + '</div></div>';
+  if (tab === 'studio') return '<div class="content"><div class="content-inner">' + renderStudio(nb) + '</div></div>';
+  if (tab === 'docs') return '<div class="content"><div class="content-inner">' + renderDocs(nb) + '</div></div>';
+  if (tab === 'activity' && !isFocusModeActive()) return '<div class="content"><div class="content-inner">' + renderActivity(nb) + '</div></div>';
+  return '<div class="content-full">' + renderChat(nb) + '</div>';
+}
+
+function renderChat(nb) {
+  const msgs = nb.messages || [];
+  const model = getModelDef();
+  const needsLogin = model.provider === 'puter' && !isPuterSignedIn();
+
+  let html = '<div class="chat-container"><div class="chat-messages" id="chatMessages">';
+  if (msgs.length === 0) {
+    html += '<div class="empty-state">';
+    html += '<div class="empty-icon">' + icon('chat', 24) + '</div>';
+    html += '<h2>Conversa con la IA</h2>';
+    if (needsLogin) {
+      html += '<p>El modelo <strong>' + escapeHtml(model.name) + '</strong> requiere iniciar sesión. Si no quieres, cambia a <strong>KeylessAI (GPT-4o)</strong> en el selector de abajo y chatea sin login.</p>';
+      html += '<button class="btn btn-primary" id="btnSignInChat">' + icon('login', 14) + ' Iniciar sesión</button>';
+    } else {
+      html += '<p>Listo para conversar. Modelo actual: <strong>' + escapeHtml(model.name) + '</strong>.</p>';
+    }
+    html += '</div>';
+  } else {
+    msgs.forEach(m => {
+      const isUser = m.role === 'user';
+      html += '<div class="msg ' + m.role + '">';
+      html += '<div class="msg-avatar">' + (isUser ? 'Tú' : icon('sparkle', 14)) + '</div>';
+      html += '<div class="msg-body"><div class="msg-role">' + (isUser ? 'Tú' : 'Asistente') + '</div>';
+      html += '<div class="msg-content">' + escapeHtml(m.content) + '</div>';
+      if (m.references && m.references.length) {
+        html += '<div class="msg-refs"><span style="color:var(--muted);margin-right:4px">Fuentes:</span>' + m.references.map(r => '<span class="source-tag">' + escapeHtml(r) + '</span>').join('') + '</div>';
+      }
+      html += '</div></div>';
+    });
+  }
+  html += '</div>';
+
+  html += '<div class="chat-input-area"><div class="chat-input-wrap">';
+  html += '<div class="chat-input-row"><textarea id="chatInput" placeholder="Escribe un mensaje..." rows="1"></textarea><button class="btn-send" id="btnSend" title="Enviar">' + icon('send', 15) + '</button></div>';
+  html += '<div class="chat-toolbar">';
+  html += icon('cpu', 12);
+  html += '<span class="chat-toolbar-label">Modelo</span>';
+  html += '<select class="model-select" id="modelSelect">';
+  MODELS.forEach(m => {
+    const lock = m.free ? '' : ' [login]';
+    html += '<option value="' + m.id + '"' + (state.settings.modelId === m.id ? ' selected' : '') + '>' + escapeHtml(m.name + lock) + '</option>';
+  });
+  html += '</select>';
+  if (model.free) {
+    html += '<span class="model-badge free">' + icon('unlock', 9) + ' FREE</span>';
+  } else if (isPuterSignedIn()) {
+    html += '<span class="model-badge" style="background:rgba(16,185,129,.15);color:var(--success)">' + icon('unlock', 9) + ' PREMIUM</span>';
+  } else {
+    html += '<span class="model-badge login">' + icon('lock', 9) + ' LOGIN</span>';
+    html += '<button class="btn btn-sm btn-primary" id="btnSignInChat2" style="margin-left:auto">' + icon('login', 11) + ' Login</button>';
+  }
+  html += '</div>';
+  html += '</div></div></div>';
+  return html;
+}
+
+function renderSources(nb) {
+  const srcs = nb.sources || [];
+  let html = '<div class="section-title"><span>Fuentes (' + srcs.length + ')</span><button class="btn btn-sm btn-primary" id="btnAddSource">' + icon('plus', 13) + ' Añadir fuente</button></div>';
+  if (isFocusModeActive()) {
+    html += '<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;font-size:12px;color:var(--warning);display:flex;align-items:center;gap:8px">' + icon('shield', 14) + '<span>Modo focus activo: las URLs de juegos/distracción están bloqueadas (' + (state.settings.focusBlocklist || []).length + ' en la lista).</span></div>';
+  }
+  if (srcs.length === 0) {
+    html += '<div class="empty-state" style="padding:50px 20px"><div class="empty-icon">' + icon('book', 24) + '</div><h2>Sin fuentes todavía (opcional)</h2><p>Puedes chatear con la IA sin fuentes. Si quieres que analice documentos, importa PDFs, texto o enlaces aquí.</p><button class="btn btn-primary" id="btnAddSource2">' + icon('plus', 14) + ' Añadir fuente</button></div>';
+  } else {
+    srcs.forEach(s => {
+      html += '<div class="source-card">';
+      html += '<input type="checkbox" data-src-id="' + s.id + '"' + (s.selected !== false ? ' checked' : '') + '>';
+      html += '<div class="source-icon">' + (s.type || 'TXT').slice(0, 4) + '</div>';
+      html += '<div class="source-info"><div class="source-name">' + escapeHtml(s.name) + '</div><div class="source-meta">' + s.type + ' · ' + fmtDate(s.addedAt) + ' · ' + s.content.length.toLocaleString('es') + ' caracteres</div></div>';
+      html += '<button class="btn btn-icon btn-ghost" data-view-src="' + s.id + '" title="Ver">' + icon('eye', 14) + '</button>';
+      html += '<button class="btn btn-icon btn-ghost btn-danger" data-del-src="' + s.id + '" title="Eliminar">' + icon('trash', 14) + '</button>';
+      html += '</div>';
+    });
+  }
+  return html;
+}
+
+const STUDIO_TOOLS = [
+  { id: 'summary',       icon: 'file',     name: 'Resumen automático',       desc: 'Síntesis estructurada.' },
+  { id: 'study-guide',   icon: 'book',     name: 'Guía de estudio',          desc: 'Objetivos y repaso.' },
+  { id: 'faq',           icon: 'chat',     name: 'Preguntas frecuentes',     desc: 'FAQ del contenido.' },
+  { id: 'flashcards',    icon: 'layers',   name: 'Flashcards',               desc: 'Pregunta / Respuesta.' },
+  { id: 'quiz',          icon: 'check',    name: 'Cuestionario',             desc: 'Opción múltiple.' },
+  { id: 'mindmap',       icon: 'cpu',      name: 'Mapa conceptual',          desc: 'Jerarquía de conceptos.' },
+  { id: 'timeline',      icon: 'clock',    name: 'Línea temporal',           desc: 'Eventos cronológicos.' },
+  { id: 'comparison',    icon: 'scale',    name: 'Tabla comparativa',        desc: 'Compara temas.' },
+  { id: 'glossary',      icon: 'type',     name: 'Glosario',                 desc: 'Términos clave.' },
+  { id: 'outline',       icon: 'grid',     name: 'Esquema de contenidos',    desc: 'Estructura jerárquica.' },
+  { id: 'podcast',       icon: 'mic',      name: 'Guion de podcast',         desc: 'Diálogo entre locutores.' },
+  { id: 'presentation',  icon: 'slide',    name: 'Presentación',             desc: 'Diapositivas.' },
+  { id: 'report',        icon: 'chart',    name: 'Informe de investigación', desc: 'Informe completo.' },
+];
+
+function renderStudio() {
+  let html = '<div class="section-title"><span>Herramientas de Studio</span></div>';
+  html += '<p class="section-sub">Genera contenido a partir de las fuentes seleccionadas. Si no hay fuentes, la IA usará su conocimiento general.</p>';
+  html += '<div class="tools-grid">';
+  STUDIO_TOOLS.forEach(t => {
+    html += '<div class="tool-card" data-tool="' + t.id + '">';
+    html += '<div class="tool-icon-wrap">' + icon(t.icon, 16) + '</div>';
+    html += '<div class="tool-name">' + t.name + '</div>';
+    html += '<div class="tool-desc">' + t.desc + '</div>';
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderDocs(nb) {
+  const docs = nb.documents || [];
+  let html = '<div class="section-title"><span>Documentos generados (' + docs.length + ')</span></div>';
+  if (docs.length === 0) {
+    html += '<div class="empty-state" style="padding:50px 20px"><div class="empty-icon">' + icon('file', 24) + '</div><h2>Sin documentos todavía</h2><p>Usa las herramientas de Studio.</p></div>';
+  } else {
+    docs.forEach(d => {
+      html += '<div class="doc-card"><div class="doc-card-header"><div><div class="doc-card-title">' + escapeHtml(d.title) + '</div><div class="doc-card-meta">' + escapeHtml(d.tool) + ' · ' + fmtDate(d.createdAt) + '</div></div><div style="display:flex;gap:4px"><button class="btn btn-sm" data-view-doc="' + d.id + '">Abrir</button><button class="btn btn-sm btn-danger" data-del-doc="' + d.id + '" title="Eliminar">' + icon('trash', 12) + '</button></div></div><div class="doc-card-preview">' + escapeHtml(d.content.slice(0, 300)) + '</div></div>';
+    });
+  }
+  return html;
+}
+
+function renderActivity(nb) {
+  const acts = nb.activity || [];
+  let html = '<div class="section-title"><span>Historial de actividad</span></div>';
+  if (acts.length === 0) {
+    html += '<div class="empty-state" style="padding:50px 20px"><div class="empty-icon">' + icon('activity', 24) + '</div><h2>Sin actividad todavía</h2></div>';
+  } else {
+    acts.forEach(a => {
+      html += '<div class="activity-row"><span class="activity-type">' + escapeHtml(a.type) + '</span><span class="activity-desc">' + escapeHtml(a.description) + '</span><span class="activity-time">' + fmtDate(a.at) + '</span></div>';
+    });
+  }
+  return html;
+}
+
+function renderNoNotebook() {
+  return '<div class="content"><div class="content-inner"><div class="empty-state" style="padding-top:90px">' +
+    '<div class="empty-icon" style="width:64px;height:64px">' + icon('sparkle', 28) + '</div>' +
+    '<h1 style="font-size:22px;margin:0 0 8px;font-weight:600">Bienvenido a AI Studio Notebook</h1>' +
+    '<p style="font-size:14px;line-height:1.7;max-width:480px;margin:0 auto 24px">Chatea gratis sin login con KeylessAI, o inicia sesión para usar Claude Haiku.</p>' +
+    '<button class="btn btn-primary" id="btnCreateFirst" style="padding:10px 20px">' + icon('plus', 15) + ' Crear mi primer cuaderno</button>' +
+    '</div></div></div>';
+}
+
+function renderOnboarding() {
+  const freeM = MODELS.filter(m => m.free);
+  const premM = MODELS.filter(m => !m.free);
+  document.getElementById('app').innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:center;height:100vh;padding:20px;overflow-y:auto">' +
+      '<div style="max-width:580px;width:100%;text-align:center;padding:20px 0">' +
+        '<div class="logo-mark" style="width:56px;height:56px;font-size:20px;border-radius:14px;margin:0 auto 20px">AI</div>' +
+        '<h1 style="font-size:26px;margin:0 0 10px;font-weight:600;letter-spacing:-.4px">AI Studio Notebook</h1>' +
+        '<p style="color:var(--muted);font-size:14.5px;line-height:1.7;margin:0 0 24px">Chatea gratis sin login con KeylessAI. Si quieres, inicia sesión para desbloquear <strong style="color:var(--text)">Claude Haiku 5.5</strong>.</p>' +
+        '<div style="text-align:left;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;margin-bottom:20px">' +
+          '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px">' + icon('unlock', 11) + ' Gratis · Sin login</div>' +
+          freeM.map(m => '<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span class="model-badge free">FREE</span><div style="flex:1"><div style="font-weight:600;font-size:12.5px">' + m.name + '</div></div></div>').join('') +
+          '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 12px">' + icon('lock', 11) + ' Premium · Requiere login</div>' +
+          premM.map(m => '<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span class="model-badge login">' + m.tag + '</span><div style="flex:1"><div style="font-weight:600;font-size:12.5px">' + m.name + '</div></div></div>').join('') +
+        '</div>' +
+        '<button class="btn btn-primary" id="btnStart" style="padding:11px 26px;font-size:14px">' + icon('sparkle', 15) + ' Empezar sin cuenta</button>' +
+        '<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" id="btnStartLogin">' + icon('login', 13) + ' Iniciar sesión (Claude Haiku)</button></div>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('btnStart').onclick = function() {
+    state.settings.onboarded = true;
+    state.settings.modelId = 'free-keyless';
+    const nb = newNotebook('Mi primer cuaderno');
+    state.notebooks.push(nb);
+    state.activeNotebookId = nb.id;
+    state.ui.tab = 'chat';
+    addActivity(nb, 'create', 'Cuaderno creado');
+    saveState(); render();
+    setTimeout(showLoginPopupIfNeeded, 700);
+  };
+  document.getElementById('btnStartLogin').onclick = async function() {
+    state.settings.onboarded = true;
+    const nb = newNotebook('Mi primer cuaderno');
+    state.notebooks.push(nb);
+    state.activeNotebookId = nb.id;
+    state.ui.tab = 'chat';
+    addActivity(nb, 'create', 'Cuaderno creado');
+    saveState(); render();
+    await puterSignIn();
+  };
+}
+
+// ============ EVENTS ============
+function bindEvents() {
+  const bsIn = document.getElementById('btnSignIn'); if (bsIn) bsIn.addEventListener('click', puterSignIn);
+  const bsInChat = document.getElementById('btnSignInChat'); if (bsInChat) bsInChat.addEventListener('click', puterSignIn);
+  const bsInChat2 = document.getElementById('btnSignInChat2'); if (bsInChat2) bsInChat2.addEventListener('click', puterSignIn);
+  const bsOut = document.getElementById('btnSignOut'); if (bsOut) bsOut.addEventListener('click', puterSignOut);
+
+  const bf = document.getElementById('btnFocus'); if (bf) bf.addEventListener('click', toggleFocusMode);
+
+  const si = document.getElementById('searchNotebooks');
+  if (si) si.addEventListener('input', e => {
+    state.ui.search = e.target.value;
+    render();
+    const n = document.getElementById('searchNotebooks');
+    if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+  });
+
+  const bnn = document.getElementById('btnNewNotebook');
+  if (bnn) bnn.addEventListener('click', () => {
+    const nb = newNotebook('Cuaderno ' + (state.notebooks.length + 1));
+    state.notebooks.unshift(nb);
+    state.activeNotebookId = nb.id;
+    state.ui.tab = 'chat';
+    addActivity(nb, 'create', 'Cuaderno creado');
+    saveState(); render(); toast('Cuaderno creado', 'success');
+  });
+
+  document.querySelectorAll('.notebook-item').forEach(el => {
+    el.addEventListener('click', () => {
+      state.activeNotebookId = el.dataset.nbId;
+      state.ui.tab = 'chat';
+      saveState(); render(); closeSidebar();
+    });
+  });
+
+  const bt = document.getElementById('btnTheme');
+  if (bt) bt.addEventListener('click', () => {
+    state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+    saveState(); render();
+  });
+
+  const bs = document.getElementById('btnSettings'); if (bs) bs.addEventListener('click', openSettingsModal);
+  const bm = document.getElementById('btnMenu'); if (bm) bm.addEventListener('click', toggleSidebar);
+
+  const ti = document.getElementById('nbTitleInput');
+  if (ti) ti.addEventListener('input', e => {
+    const nb = getActiveNotebook();
+    if (nb) { nb.title = e.target.value; nb.updatedAt = Date.now(); saveState(); }
+  });
+
+  const bd = document.getElementById('btnDupNb');
+  if (bd) bd.addEventListener('click', () => {
+    const nb = getActiveNotebook(); if (!nb) return;
+    const c = JSON.parse(JSON.stringify(nb));
+    c.id = uid(); c.title = nb.title + ' (copia)';
+    c.createdAt = c.updatedAt = Date.now(); c.activity = [];
+    addActivity(c, 'create', 'Cuaderno duplicado');
+    state.notebooks.unshift(c);
+    state.activeNotebookId = c.id;
+    saveState(); render(); toast('Cuaderno duplicado', 'success');
+  });
+
+  const bdel = document.getElementById('btnDelNb');
+  if (bdel) bdel.addEventListener('click', () => {
+    const nb = getActiveNotebook(); if (!nb) return;
+    if (!confirm('¿Eliminar el cuaderno "' + nb.title + '"?')) return;
+    state.notebooks = state.notebooks.filter(n => n.id !== nb.id);
+    state.activeNotebookId = state.notebooks[0] ? state.notebooks[0].id : null;
+    saveState(); render(); toast('Cuaderno eliminado', 'info');
+  });
+
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    if (t.dataset.tab === 'activity' && isFocusModeActive()) {
+      toast('Desactiva el modo focus para ver la actividad', 'info');
+      return;
+    }
+    state.ui.tab = t.dataset.tab; saveState(); render();
+  }));
+
+  const bas = document.getElementById('btnAddSource'); if (bas) bas.addEventListener('click', openAddSourceModal);
+  const bas2 = document.getElementById('btnAddSource2'); if (bas2) bas2.addEventListener('click', openAddSourceModal);
+
+  document.querySelectorAll('[data-src-id]').forEach(cb => cb.addEventListener('change', e => {
+    const nb = getActiveNotebook();
+    const src = nb.sources.find(s => s.id === e.target.dataset.srcId);
+    if (src) { src.selected = e.target.checked; saveState(); }
+  }));
+
+  document.querySelectorAll('[data-del-src]').forEach(b => b.addEventListener('click', () => {
+    const nb = getActiveNotebook();
+    const src = nb.sources.find(s => s.id === b.dataset.delSrc);
+    if (!src) return;
+    if (!confirm('¿Eliminar la fuente "' + src.name + '"?')) return;
+    nb.sources = nb.sources.filter(s => s.id !== src.id);
+    addActivity(nb, 'source', 'Fuente eliminada: ' + src.name);
+    saveState(); render(); toast('Fuente eliminada', 'info');
+  }));
+
+  document.querySelectorAll('[data-view-src]').forEach(b => b.addEventListener('click', () => {
+    const nb = getActiveNotebook();
+    const src = nb.sources.find(s => s.id === b.dataset.viewSrc);
+    if (src) showSourceModal(src);
+  }));
+
+  const ci = document.getElementById('chatInput');
+  if (ci) {
+    ci.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+    ci.addEventListener('input', () => { ci.style.height = 'auto'; ci.style.height = Math.min(ci.scrollHeight, 160) + 'px'; });
+  }
+  const bsend = document.getElementById('btnSend'); if (bsend) bsend.addEventListener('click', sendChat);
+
+  const ms = document.getElementById('modelSelect');
+  if (ms) ms.addEventListener('change', e => {
+    state.settings.modelId = e.target.value;
+    saveState();
+    const m = getModelDef();
+    if (!m.free && !isPuterSignedIn()) toast('Inicia sesión para usar ' + m.name + '. O usa KeylessAI.', 'info', 4500);
+    else toast('Modelo: ' + m.name, 'info', 2000);
+    render();
+  });
+
+  document.querySelectorAll('[data-tool]').forEach(el => el.addEventListener('click', () => runStudioTool(el.dataset.tool)));
+
+  document.querySelectorAll('[data-view-doc]').forEach(b => b.addEventListener('click', () => {
+    const nb = getActiveNotebook();
+    const d = nb.documents.find(x => x.id === b.dataset.viewDoc);
+    if (d) showDocumentModal(d);
+  }));
+  document.querySelectorAll('[data-del-doc]').forEach(b => b.addEventListener('click', () => {
+    const nb = getActiveNotebook();
+    if (!confirm('¿Eliminar este documento?')) return;
+    nb.documents = nb.documents.filter(d => d.id !== b.dataset.delDoc);
+    saveState(); render(); toast('Documento eliminado', 'info');
+  }));
+
+  const bcf = document.getElementById('btnCreateFirst');
+  if (bcf) bcf.addEventListener('click', () => {
+    const nb = newNotebook('Mi primer cuaderno');
+    state.notebooks.unshift(nb); state.activeNotebookId = nb.id;
+    state.ui.tab = 'chat'; addActivity(nb, 'create', 'Cuaderno creado');
+    saveState(); render();
+  });
+
+  const cm = document.getElementById('chatMessages'); if (cm) cm.scrollTop = cm.scrollHeight;
+
+  if (isPuterSignedIn()) {
+    getPuterUser().then(u => {
+      if (u) {
+        const n = document.getElementById('authName'); if (n) n.textContent = u.username || 'Conectado';
+        const a = document.getElementById('authAvatar'); if (a) a.textContent = (u.username || 'P')[0].toUpperCase();
+      }
+    }).catch(()=>{});
+  }
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar'); if (!sb) return;
+  sb.classList.toggle('open');
+  let bd = document.getElementById('sidebarBackdrop');
+  if (sb.classList.contains('open')) {
+    if (!bd) { bd = document.createElement('div'); bd.id = 'sidebarBackdrop'; bd.onclick = closeSidebar; document.body.appendChild(bd); }
+  } else if (bd) bd.remove();
+}
+function closeSidebar() {
+  const sb = document.getElementById('sidebar'); if (sb) sb.classList.remove('open');
+  const bd = document.getElementById('sidebarBackdrop'); if (bd) bd.remove();
+}
+
+// ============ CHAT ============
+async function sendChat() {
+  const nb = getActiveNotebook(); if (!nb) return;
+  const model = getModelDef();
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim(); if (!text) return;
+  if (!model.free && !isPuterSignedIn()) { showLoginRequiredModal(model); return; }
+
+  const sel = nb.sources.filter(s => s.selected !== false);
+  nb.messages.push({ id: uid(), role: 'user', content: text, createdAt: Date.now() });
+  input.value = ''; input.style.height = 'auto';
+  saveState(); render();
+
+  const msgs = document.getElementById('chatMessages');
+  if (msgs) {
+    const ld = document.createElement('div');
+    ld.className = 'msg assistant';
+    ld.innerHTML = '<div class="msg-avatar">' + icon('sparkle', 14) + '</div><div class="msg-body"><div class="msg-role">Asistente</div><div class="msg-content" style="color:var(--muted)"><span class="spinner"></span> Pensando...</div></div>';
+    msgs.appendChild(ld);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  try {
+    let system, references = [];
+    if (sel.length > 0) {
+      system = 'Eres un asistente de investigación riguroso. Responde SIEMPRE en español. Basa tu respuesta EXCLUSIVAMENTE en las fuentes. Si no está en las fuentes, di "No encuentro esa información en las fuentes seleccionadas." No inventes.\n\nFUENTES:\n' + buildContext(sel);
+      references = sel.map(s => s.name);
+    } else {
+      system = 'Eres un asistente de IA útil y profesional. Responde SIEMPRE en español de forma clara.';
+    }
+    const history = nb.messages.slice(0, -1).slice(-10).map(m => ({ role: m.role, content: m.content }));
+    const reply = await callAI(text, { system, history });
+    nb.messages.push({ id: uid(), role: 'assistant', content: reply, references, createdAt: Date.now() });
+    addActivity(nb, 'chat', sel.length > 0 ? 'Consulta con fuentes' : 'Consulta general');
+    nb.updatedAt = Date.now();
+    saveState(); render();
+  } catch (e) {
+    if (e.message === 'NEED_LOGIN') { showLoginRequiredModal(model); return; }
+    toast('Error: ' + e.message, 'error', 8000);
+    render();
+  }
+}
+
+function showLoginRequiredModal(model) {
+  openModal('Iniciar sesión requerido',
+    '<div style="text-align:center;padding:8px 0 16px">' +
+      '<div class="empty-icon" style="margin:0 auto 16px;color:var(--warning)">' + icon('lock', 22) + '</div>' +
+      '<h3 style="margin:0 0 8px;font-size:16px;font-weight:600">' + escapeHtml(model.name) + ' requiere iniciar sesión</h3>' +
+      '<p style="color:var(--muted);font-size:13px;line-height:1.65;max-width:400px;margin:0 auto">Inicia sesión con tu cuenta gratuita de Puter. El login solo funciona si la página se sirve desde http://localhost o un dominio real.</p>' +
+      '<p style="color:var(--text-dim);font-size:12px;margin-top:16px">¿Prefieres no iniciar sesión? Cambia a <strong>KeylessAI (GPT-4o)</strong> en el selector del chat.</p>' +
+    '</div>',
+    '<button class="btn" id="btnCancelLoginModal">Cancelar</button>' +
+    '<button class="btn btn-primary" id="btnLoginNow">' + icon('login', 13) + ' Iniciar sesión</button>');
+  document.getElementById('btnCancelLoginModal').onclick = closeModal;
+  document.getElementById('btnLoginNow').onclick = async () => { closeModal(); await puterSignIn(); };
+}
+
+function buildContext(sources, maxChars) {
+  maxChars = maxChars || 50000;
+  const parts = []; let budget = maxChars;
+  for (let i = 0; i < sources.length; i++) {
+    if (budget <= 0) break;
+    const s = sources[i];
+    const chunk = s.content.slice(0, Math.min(8000, budget));
+    parts.push('### ' + s.name + ' (' + s.type + ')\n' + chunk);
+    budget -= chunk.length;
+  }
+  return parts.join('\n\n');
+}
+
+// ============ STUDIO ============
+const TOOL_PROMPTS = {
+  summary: 'Genera un resumen estructurado y completo.',
+  'study-guide': 'Crea una guía de estudio con objetivos, conceptos clave y preguntas de repaso.',
+  faq: 'Genera 10 preguntas frecuentes con respuestas detalladas.',
+  flashcards: 'Genera 15 flashcards en formato "Pregunta: ...\nRespuesta: ..." separadas por "---".',
+  quiz: 'Genera un cuestionario de 10 preguntas de opción múltiple con respuesta correcta y explicación.',
+  mindmap: 'Crea un mapa conceptual en formato texto jerárquico con indentación.',
+  timeline: 'Extrae y ordena cronológicamente los eventos mencionados.',
+  comparison: 'Crea una tabla comparativa en Markdown.',
+  glossary: 'Extrae 15-20 términos clave con definiciones.',
+  outline: 'Crea un esquema de contenidos jerárquico (1, 1.1, 1.1.1...).',
+  podcast: 'Genera un guion de podcast entre ANA y CARLOS.',
+  presentation: 'Genera contenido para 8-10 diapositivas.',
+  report: 'Genera un informe de investigación completo.',
+};
+
+async function runStudioTool(toolId) {
+  const nb = getActiveNotebook(); if (!nb) return;
+  const model = getModelDef();
+  if (!model.free && !isPuterSignedIn()) { showLoginRequiredModal(model); return; }
+  const sel = nb.sources.filter(s => s.selected !== false);
+  const tool = STUDIO_TOOLS.find(t => t.id === toolId);
+  const prompt = TOOL_PROMPTS[toolId];
+  if (!prompt) return;
+
+  showLoadingModal('Generando: ' + tool.name);
+  try {
+    let system;
+    if (sel.length > 0) system = 'Eres experto generando contenido educativo en español. Usa EXCLUSIVAMENTE las fuentes.\n\nFUENTES:\n' + buildContext(sel, 80000);
+    else system = 'Eres experto generando contenido educativo en español. Usa tu conocimiento general.';
+    const result = await callAI(prompt, { system, maxTokens: 8000 });
+    const doc = { id: uid(), tool: tool.name, title: tool.name + ' — ' + new Date().toLocaleDateString('es-ES'), content: result, createdAt: Date.now() };
+    nb.documents = nb.documents || [];
+    nb.documents.unshift(doc);
+    addActivity(nb, 'studio', 'Generado: ' + tool.name);
+    nb.updatedAt = Date.now();
+    saveState(); closeModal(); render(); showDocumentModal(doc);
+  } catch (e) {
+    closeModal();
+    if (e.message === 'NEED_LOGIN') { showLoginRequiredModal(model); return; }
+    toast('Error: ' + e.message, 'error', 8000);
+  }
+}
+
+// ============ MODALS ============
+function openModal(title, bodyHtml, footerHtml, opts) {
+  opts = opts || {};
+  document.getElementById('modal-root').innerHTML =
+    '<div class="modal-backdrop" id="modalBackdrop"><div class="modal ' + (opts.wide ? 'wide' : '') + '">' +
+      '<div class="modal-header"><div class="modal-title">' + escapeHtml(title) + '</div><button class="btn btn-icon btn-ghost" id="modalClose">' + icon('x', 15) + '</button></div>' +
+      '<div class="modal-body">' + bodyHtml + '</div>' +
+      (footerHtml ? '<div class="modal-footer">' + footerHtml + '</div>' : '') +
+    '</div></div>';
+  document.getElementById('modalClose').onclick = closeModal;
+  document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+  document.addEventListener('keydown', escClose);
+}
+function escClose(e) { if (e.key === 'Escape') closeModal(); }
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; document.removeEventListener('keydown', escClose); }
+function showLoadingModal(text) { openModal('Procesando', '<div class="loading-overlay"><span class="spinner"></span> ' + escapeHtml(text) + '</div>'); }
+function showSourceModal(src) { openModal(src.name, '<div style="margin-bottom:12px;font-size:12px;color:var(--muted)">' + escapeHtml(src.type) + ' · ' + fmtDate(src.addedAt) + '</div><textarea readonly style="min-height:400px">' + escapeHtml(src.content) + '</textarea>'); }
+function showDocumentModal(doc) {
+  openModal(doc.title,
+    '<div style="margin-bottom:12px;font-size:12px;color:var(--muted)">' + escapeHtml(doc.tool) + ' · ' + fmtDate(doc.createdAt) + '</div><textarea id="docEditContent">' + escapeHtml(doc.content) + '</textarea>',
+    '<button class="btn btn-sm" id="btnCopyDoc">' + icon('copy', 13) + ' Copiar</button>' +
+    '<button class="btn btn-sm" id="btnExportMd">.md</button>' +
+    '<button class="btn btn-sm" id="btnExportTxt">.txt</button>' +
+    '<button class="btn btn-sm" id="btnExportPdf">' + icon('download', 13) + ' PDF</button>' +
+    '<button class="btn btn-sm btn-primary" id="btnSaveDoc">' + icon('check', 13) + ' Guardar</button>',
+    { wide: true });
+  document.getElementById('btnCopyDoc').onclick = () => { navigator.clipboard.writeText(document.getElementById('docEditContent').value); toast('Copiado', 'success'); };
+  document.getElementById('btnExportMd').onclick = () => downloadFile(doc.title + '.md', document.getElementById('docEditContent').value, 'text/markdown');
+  document.getElementById('btnExportTxt').onclick = () => downloadFile(doc.title + '.txt', document.getElementById('docEditContent').value, 'text/plain');
+  document.getElementById('btnExportPdf').onclick = () => exportToPDF(doc.title, document.getElementById('docEditContent').value);
+  document.getElementById('btnSaveDoc').onclick = () => {
+    const nb = getActiveNotebook();
+    const d = nb.documents.find(x => x.id === doc.id);
+    if (d) d.content = document.getElementById('docEditContent').value;
+    saveState(); closeModal(); render(); toast('Documento guardado', 'success');
+  };
+}
+function downloadFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  URL.revokeObjectURL(url);
+}
+async function exportToPDF(title, content) {
+  try {
+    const mod = await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+    const jsPDF = mod.jsPDF || (mod.default && mod.default.jsPDF) || mod.default;
+    const doc = new jsPDF();
+    const lines = doc.splitTextToSize(content, 180);
+    let y = 20;
+    doc.setFontSize(16); doc.text(title, 15, y); y += 10; doc.setFontSize(10);
+    for (const line of lines) { if (y > 280) { doc.addPage(); y = 20; } doc.text(line, 15, y); y += 6; }
+    doc.save(title + '.pdf'); toast('PDF generado', 'success');
+  } catch (e) { toast('Error PDF: ' + e.message, 'error'); }
+}
+
+// ============ ADD SOURCE ============
+function openAddSourceModal() {
+  openModal('Añadir fuente',
+    '<div class="form-group"><label class="form-label">Tipo de fuente</label>' +
+      '<select class="form-input" id="srcType">' +
+        '<option value="file">Archivo (PDF, TXT, MD, DOCX)</option>' +
+        '<option value="url">Enlace web</option>' +
+        '<option value="text">Texto pegado</option>' +
+      '</select>' +
+    '</div>' +
+    '<div class="form-group" id="fileGroup"><label class="form-label">Archivo</label><input type="file" id="srcFile" class="form-input" accept=".pdf,.txt,.md,.docx,.doc,.markdown,text/*"><div class="form-hint">PDF, TXT, Markdown o DOCX.</div></div>' +
+    '<div class="form-group hidden" id="urlGroup"><label class="form-label">URL</label><input type="url" id="srcUrl" class="form-input" placeholder="https://..."><div class="form-hint">' + (isFocusModeActive() ? '⚠ Modo focus activo: se bloquearán URLs de juegos/distracción.' : 'Algunos sitios bloquean peticiones desde el navegador (CORS).') + '</div></div>' +
+    '<div class="form-group hidden" id="textGroup"><label class="form-label">Nombre</label><input type="text" id="srcTextName" class="form-input" placeholder="Mi nota"><label class="form-label" style="margin-top:10px">Contenido</label><textarea id="srcTextContent" style="min-height:200px" placeholder="Pega aquí el texto..."></textarea></div>',
+    '<button class="btn" id="btnCancelSource">Cancelar</button><button class="btn btn-primary" id="btnAddSourceConfirm">Añadir fuente</button>');
+
+  const st = document.getElementById('srcType');
+  const fg = document.getElementById('fileGroup');
+  const ug = document.getElementById('urlGroup');
+  const tg = document.getElementById('textGroup');
+  st.onchange = () => {
+    fg.classList.toggle('hidden', st.value !== 'file');
+    ug.classList.toggle('hidden', st.value !== 'url');
+    tg.classList.toggle('hidden', st.value !== 'text');
+  };
+
+  document.getElementById('btnCancelSource').onclick = closeModal;
+  document.getElementById('btnAddSourceConfirm').onclick = async () => {
+    const nb = getActiveNotebook(); if (!nb) return;
+    const type = st.value;
+    try {
+      let name = '', content = '', extType = '';
+      if (type === 'file') {
+        const file = document.getElementById('srcFile').files[0];
+        if (!file) { toast('Selecciona un archivo', 'error'); return; }
+        name = file.name; extType = (file.name.split('.').pop() || '').toUpperCase();
+        showLoadingModal('Procesando archivo...'); content = await extractFileContent(file); closeModal();
+      } else if (type === 'url') {
+        const url = document.getElementById('srcUrl').value.trim();
+        if (!url) { toast('Introduce una URL', 'error'); return; }
+        if (isFocusModeActive() && isUrlBlocked(url)) {
+          closeModal();
+          toast('Modo focus: "' + getBlockedDomain(url) + '" está bloqueado. Desactívalo para añadir esta URL.', 'error', 7000);
+          return;
+        }
+        name = url; extType = 'URL';
+        showLoadingModal('Descargando contenido...');
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          doc.querySelectorAll('script,style,nav,footer,header,aside').forEach(el => el.remove());
+          content = (doc.body.innerText || doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+        } catch (e) {
+          closeModal(); toast('No se pudo descargar (CORS). Copia el texto manualmente.', 'error', 6000); return;
+        }
+        closeModal();
+      } else {
+        name = document.getElementById('srcTextName').value.trim() || 'Nota';
+        content = document.getElementById('srcTextContent').value.trim(); extType = 'TXT';
+        if (!content) { toast('Introduce contenido', 'error'); return; }
+      }
+      if (!content || content.length < 5) { toast('El contenido está vacío', 'error'); return; }
+      nb.sources.push({ id: uid(), name, type: extType, content, addedAt: Date.now(), selected: true });
+      addActivity(nb, 'source', 'Fuente añadida: ' + name);
+      nb.updatedAt = Date.now();
+      saveState(); closeModal(); render(); toast('Fuente añadida', 'success');
+    } catch (e) { closeModal(); toast('Error: ' + e.message, 'error', 6000); }
+  };
+}
+
+async function extractFileContent(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const arrayBuffer = await file.arrayBuffer();
+  if (ext === 'pdf') {
+    try {
+      const mod = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs');
+      const lib = mod.default || mod;
+      if (lib.GlobalWorkerOptions) lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs';
+      const pdf = await lib.getDocument({ data: arrayBuffer }).promise;
+      let text = '';
+      for (let i = 1; i <= pdf.numPages; i++) { const page = await pdf.getPage(i); const c = await page.getTextContent(); text += c.items.map(it => it.str).join(' ') + '\n\n'; }
+      return text;
+    } catch (e) { console.warn('pdfjs v4 falló', e); }
+    const mod3 = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+    const lib3 = mod3.default || mod3;
+    if (lib3.GlobalWorkerOptions) lib3.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const pdf3 = await lib3.getDocument({ data: arrayBuffer }).promise;
+    let text3 = '';
+    for (let i = 1; i <= pdf3.numPages; i++) { const page = await pdf3.getPage(i); const c = await page.getTextContent(); text3 += c.items.map(it => it.str).join(' ') + '\n\n'; }
+    return text3;
+  }
+  if (ext === 'docx' || ext === 'doc') {
+    const mod = await import('https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js');
+    const mammoth = mod.default || mod;
+    const result = await mammoth.extractRawText({ arrayBuffer });
+    return result.value;
+  }
+  return new TextDecoder().decode(arrayBuffer);
+}
+
+// ============ SETTINGS ============
+function openSettingsModal() {
+  const s = state.settings;
+  openModal('Ajustes',
+    '<div class="form-group"><label class="form-label">Sesión</label>' +
+      (isPuterSignedIn()
+        ? '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elev2);border-radius:6px"><span class="model-badge" style="background:rgba(16,185,129,.15);color:var(--success)">' + icon('check', 10) + ' Conectado</span><span style="flex:1;font-size:12px;color:var(--text-dim)">Tienes acceso a Claude Haiku</span><button class="btn btn-sm" id="btnSignOutSettings">Cerrar sesión</button></div>'
+        : '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elev2);border-radius:6px"><span class="model-badge login">' + icon('lock', 10) + ' Invitado</span><span style="flex:1;font-size:12px;color:var(--text-dim)">Inicia sesión para Claude Haiku</span><button class="btn btn-sm btn-primary" id="btnSignInSettings">Iniciar sesión</button></div>') +
+    '</div>' +
+    '<hr style="border:none;border-top:1px solid var(--border);margin:20px 0">' +
+    '<div class="form-group"><label class="form-label">Modo focus</label>' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elev2);border-radius:6px">' +
+        '<span class="model-badge ' + (isFocusModeActive() ? 'login' : 'free') + '">' + (isFocusModeActive() ? 'ACTIVO' : 'INACTIVO') + '</span>' +
+        '<span style="flex:1;font-size:12px;color:var(--text-dim)">' + (isFocusModeActive() ? 'URLs de juegos bloqueadas' : 'Actívalo para bloquear distracciones') + '</span>' +
+        '<button class="btn btn-sm" id="btnToggleFocusSettings">' + (isFocusModeActive() ? 'Desactivar' : 'Activar') + '</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="form-group"><label class="form-label">URLs bloqueadas en modo focus</label>' +
+      '<textarea id="focusBlocklistInput" style="min-height:140px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6">' + escapeHtml((s.focusBlocklist || []).join('\n')) + '</textarea>' +
+      '<div class="form-hint">Una URL o dominio por línea. Se bloquean al añadir fuentes externas. <strong>Nota:</strong> una web app no puede bloquear otras pestañas del navegador — solo dentro de esta app.</div>' +
+    '</div>' +
+    '<hr style="border:none;border-top:1px solid var(--border);margin:20px 0">' +
+    '<div class="form-group"><label class="form-label">Copia de seguridad</label><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" id="btnExportAll">' + icon('download', 13) + ' Exportar JSON</button><label class="btn btn-sm" style="cursor:pointer">' + icon('upload', 13) + ' Importar JSON<input type="file" id="importFile" accept=".json" style="display:none"></label></div></div>' +
+    '<div class="form-group" style="margin-bottom:0"><button class="btn btn-sm btn-danger" id="btnResetAll">' + icon('trash', 13) + ' Borrar todos los datos</button></div>',
+    '<button class="btn" id="btnCancelSettings">Cancelar</button><button class="btn btn-primary" id="btnSaveSettings">' + icon('check', 13) + ' Guardar</button>');
+
+  const bIn = document.getElementById('btnSignInSettings'); if (bIn) bIn.onclick = async () => { closeModal(); await puterSignIn(); };
+  const bOut = document.getElementById('btnSignOutSettings'); if (bOut) bOut.onclick = async () => { closeModal(); await puterSignOut(); };
+  const bTog = document.getElementById('btnToggleFocusSettings'); if (bTog) bTog.onclick = () => { closeModal(); toggleFocusMode(); };
+
+  document.getElementById('btnCancelSettings').onclick = closeModal;
+  document.getElementById('btnSaveSettings').onclick = () => {
+    const fb = document.getElementById('focusBlocklistInput');
+    if (fb) s.focusBlocklist = fb.value.split('\n').map(l => l.trim()).filter(Boolean);
+    saveState(); closeModal(); render(); toast('Ajustes guardados', 'success');
+  };
+
+  document.getElementById('btnExportAll').onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ai-studio-backup-' + Date.now() + '.json'; a.click();
+  };
+  document.getElementById('importFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data.notebooks) throw new Error('Formato inválido');
+      if (!confirm('Esto reemplazará todos tus datos. ¿Continuar?')) return;
+      state = { ...defaultState(), ...data, settings: { ...defaultState().settings, ...(data.settings || {}) } };
+      if (!MODELS.some(m => m.id === state.settings.modelId)) state.settings.modelId = DEFAULT_MODEL_ID;
+      if (!Array.isArray(state.settings.focusBlocklist)) state.settings.focusBlocklist = DEFAULT_BLOCKLIST.slice();
+      saveState(); closeModal(); render(); toast('Datos importados', 'success');
+    } catch (err) { toast('Error: ' + err.message, 'error'); }
+  };
+  document.getElementById('btnResetAll').onclick = () => {
+    if (!confirm('¿Borrar TODOS los datos?')) return;
+    if (!confirm('¿Estás seguro?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState(); state.settings.onboarded = true;
+    saveState(); closeModal(); render(); toast('Datos borrados', 'info');
+  };
+}
+
+// ============ INIT ============
+window.openSettingsModal = openSettingsModal;
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); const s = document.getElementById('searchNotebooks'); if (s) s.focus(); }
+});
+render();
+setTimeout(showLoginPopupIfNeeded, 1200);
+</script>
+</body>
+</html>
