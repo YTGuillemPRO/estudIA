@@ -573,6 +573,18 @@ async function pushSettings() {
 function normalizeNb(data, id) {
   return ensureNotebook({ ...data, id: data.id || id });
 }
+// Firestore puede quedarse esperando respuesta para siempre si la base de datos
+// no existe, las reglas bloquean o la red lo impide: ponemos límite a cada operación.
+function withTimeout(p, ms, label) {
+  return Promise.race([
+    Promise.resolve(p),
+    new Promise((_, rej) => setTimeout(() => {
+      const e = new Error('Firestore no responde (' + (label || 'operación') + '): timeout de ' + Math.round(ms / 1000) + 's');
+      e.code = 'firestore/timeout';
+      rej(e);
+    }, ms)),
+  ]);
+}
 async function loadCloud() {
   cloudRefs = {
     userRef: doc(db, 'users', googleUser.uid),
@@ -580,11 +592,11 @@ async function loadCloud() {
     unsub: null,
   };
   setCloudStatus('connecting');
-  await setDoc(cloudRefs.userRef, {
+  await withTimeout(setDoc(cloudRefs.userRef, {
     email: googleUser.email, name: googleUser.name, photoURL: googleUser.picture, lastLoginAt: Date.now(),
-  }, { merge: true });
+  }, { merge: true }), 15000, 'guardar perfil');
   // Descargar y fusionar cuadernos (gana el más reciente por updatedAt)
-  const snap = await getDocs(cloudRefs.nbCol);
+  const snap = await withTimeout(getDocs(cloudRefs.nbCol), 15000, 'descargar cuadernos');
   snap.docs.forEach(d => {
     const rnb = normalizeNb(d.data(), d.id);
     const local = state.notebooks.find(n => n.id === rnb.id);
@@ -598,7 +610,7 @@ async function loadCloud() {
   });
   // Ajustes: se adoptan los de la nube si son más recientes
   try {
-    const uSnap = await getDoc(cloudRefs.userRef);
+    const uSnap = await withTimeout(getDoc(cloudRefs.userRef), 15000, 'cargar ajustes');
     const rs = uSnap.exists() && uSnap.data() && uSnap.data().settings;
     if (rs && typeof rs === 'object') {
       const rNorm = normalizeSettings(rs);
@@ -702,6 +714,25 @@ async function signOutGoogle() {
   toast('Sesión cerrada', 'info');
   renderGate();
 }
+// Reintenta la sincronización (por ejemplo, tras crear la base de datos o publicar reglas)
+async function retrySync() {
+  if (!googleUser) return;
+  toast('Reintentando sincronización…', 'info');
+  unsubscribeCloud();
+  cloudRefs = null;
+  Object.keys(lastPushed).forEach(k => delete lastPushed[k]);
+  lastPushedSettings = null;
+  try {
+    await withTimeout(loadCloud(), 35000, 'reintentar sincronización');
+    renderApp();
+    toast('Sincronizado con Firebase', 'success');
+  } catch (err) {
+    console.warn('Reintento falló', err);
+    setCloudStatus('error', err);
+    renderApp();
+    toast('Sigue sin conectar con Firestore. Revisa: 1) Firestore Database creada, 2) reglas publicadas, 3) red/firewall. Los datos siguen en modo local.', 'error', 12000);
+  }
+}
 
 // ============ GATE: LOGIN / SINCRONIZANDO / APP ============
 function renderGate() {
@@ -737,7 +768,28 @@ function renderSyncing() {
       '<h1 class="gate-title">Sincronizando con Firebase…</h1>' +
       '<p class="gate-desc">Descargando tus cuadernos desde la nube (proyecto estudia-aba21).</p>' +
       '<div style="display:flex;justify-content:center"><span class="spinner"></span></div>' +
+      '<div id="syncSlow" class="hidden" style="margin-top:26px">' +
+        '<div class="gate-error" style="text-align:left;line-height:1.7">La sincronización está tardando demasiado. Causas típicas:<br>' +
+        '• La base de datos <strong>Cloud Firestore no está creada</strong> en el proyecto → Firebase Console → Firestore Database → Crear base de datos.<br>' +
+        '• Las <strong>reglas de Firestore</strong> no están publicadas → Firestore Database → Reglas → pega y publica.<br>' +
+        '• Red, VPN, antivirus o extensiones del navegador bloqueando <code>firestore.googleapis.com</code>.</div>' +
+        '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">' +
+          '<button class="btn btn-primary" id="btnContinueLocal">Continuar en modo local</button>' +
+          '<button class="btn" id="btnRetrySyncLoad">Reintentar</button>' +
+        '</div>' +
+      '</div>' +
     '</div></div>';
+  setTimeout(() => {
+    const s = document.getElementById('syncSlow');
+    if (s) s.classList.remove('hidden');
+  }, 7000);
+  const bcl = document.getElementById('btnContinueLocal');
+  if (bcl) bcl.onclick = () => {
+    renderApp();
+    toast('Modo local: los datos se guardan en este navegador. Al recargar se reintentará la sincronización.', 'info', 8000);
+  };
+  const brs = document.getElementById('btnRetrySyncLoad');
+  if (brs) brs.onclick = () => location.reload();
 }
 
 // ============ RENDER APP ============
@@ -1501,6 +1553,7 @@ function openSettingsModal() {
         '<span class="model-badge free">' + icon('check', 10) + ' Conectado</span>' +
         '<span style="flex:1;font-size:12px;color:var(--text-dim)">' + escapeHtml((googleUser && googleUser.email) || '') + '</span>' +
         '<span class="badge-cloud ' + statusBadge.cls + '" style="margin-bottom:0">' + statusBadge.label + '</span>' +
+        '<button class="btn btn-sm" id="btnRetrySyncSettings">Reintentar sincronización</button>' +
         '<button class="btn btn-sm" id="btnSignOutSettings">Cerrar sesión</button>' +
       '</div>' +
       '<div class="form-hint">Proyecto: <strong>estudia-aba21</strong> · Auth: Google · Base de datos: Cloud Firestore. ' +
@@ -1536,6 +1589,7 @@ function openSettingsModal() {
     '<div class="form-group" style="margin-bottom:0"><button class="btn btn-sm btn-danger" id="btnResetAll">' + icon('trash', 13) + ' Borrar todos los datos</button><div class="form-hint">Elimina los cuadernos de este navegador Y también de Firebase.</div></div>',
     '<button class="btn" id="btnCancelSettings">Cancelar</button><button class="btn btn-primary" id="btnSaveSettings">' + icon('check', 13) + ' Guardar</button>');
 
+  const bRetry = document.getElementById('btnRetrySyncSettings'); if (bRetry) bRetry.onclick = () => { closeModal(); retrySync(); };
   const bOut = document.getElementById('btnSignOutSettings'); if (bOut) bOut.onclick = () => { closeModal(); if (confirm('¿Cerrar sesión?')) signOutGoogle(); };
   const bTogF = document.getElementById('btnToggleFocusSettings'); if (bTogF) bTogF.onclick = () => { closeModal(); toggleFocusMode(); };
 
@@ -1624,8 +1678,21 @@ onAuthStateChanged(auth, user => {
       })
       .catch(err => {
         console.warn('Error cargando datos de la nube', err);
+        setCloudStatus('error', err);
         renderApp();
-        toast('Firebase: ' + ((err && err.code) || err.message || 'error de conexión'), 'error', 9000);
+        const code = (err && err.code) || '';
+        const msgTxt = (err && err.message) || '';
+        let msg;
+        if (code.indexOf('permission-denied') >= 0) {
+          msg = 'Firestore deniega el acceso: publica las reglas de seguridad (Firebase Console → Firestore Database → Reglas). Estás trabajando en modo local.';
+        } else if (code.indexOf('not-found') >= 0 || /not initialized|NOT_FOUND/i.test(msgTxt)) {
+          msg = 'La base de datos Firestore no está creada: Firebase Console → Firestore Database → Crear base de datos. Estás en modo local.';
+        } else if (code.indexOf('timeout') >= 0 || code.indexOf('unavailable') >= 0 || code.indexOf('network') >= 0) {
+          msg = 'Firestore no responde (base de datos sin crear, reglas sin publicar o red bloqueando firestore.googleapis.com). Modo local activado; puedes reintentar en Ajustes.';
+        } else {
+          msg = 'Firebase: ' + (code || msgTxt || 'error de conexión') + '. Estás en modo local; reintenta en Ajustes.';
+        }
+        toast(msg, 'error', 12000);
       });
   } else {
     googleUser = null;
