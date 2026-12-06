@@ -594,9 +594,9 @@ async function loadCloud() {
   setCloudStatus('connecting');
   await withTimeout(setDoc(cloudRefs.userRef, {
     email: googleUser.email, name: googleUser.name, photoURL: googleUser.picture, lastLoginAt: Date.now(),
-  }, { merge: true }), 15000, 'guardar perfil');
+  }, { merge: true }), 45000, 'guardar perfil');
   // Descargar y fusionar cuadernos (gana el más reciente por updatedAt)
-  const snap = await withTimeout(getDocs(cloudRefs.nbCol), 15000, 'descargar cuadernos');
+  const snap = await withTimeout(getDocs(cloudRefs.nbCol), 45000, 'descargar cuadernos');
   snap.docs.forEach(d => {
     const rnb = normalizeNb(d.data(), d.id);
     const local = state.notebooks.find(n => n.id === rnb.id);
@@ -610,7 +610,7 @@ async function loadCloud() {
   });
   // Ajustes: se adoptan los de la nube si son más recientes
   try {
-    const uSnap = await withTimeout(getDoc(cloudRefs.userRef), 15000, 'cargar ajustes');
+    const uSnap = await withTimeout(getDoc(cloudRefs.userRef), 45000, 'cargar ajustes');
     const rs = uSnap.exists() && uSnap.data() && uSnap.data().settings;
     if (rs && typeof rs === 'object') {
       const rNorm = normalizeSettings(rs);
@@ -723,7 +723,7 @@ async function retrySync() {
   Object.keys(lastPushed).forEach(k => delete lastPushed[k]);
   lastPushedSettings = null;
   try {
-    await withTimeout(loadCloud(), 35000, 'reintentar sincronización');
+    await withTimeout(loadCloud(), 120000, 'reintentar sincronización');
     renderApp();
     toast('Sincronizado con Firebase', 'success');
   } catch (err) {
